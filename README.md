@@ -147,7 +147,7 @@ For previews on the mpv time line, add [thumbfast](https://github.com/po5/thumbf
 
 ## Screen sizes
 
-The panel, widgets, side terminal, login screen and boot menu adjust to the screen. They were tested at 1280x720, 1366x768, 1920x1080, 2560x1440 and 3440x1440, mostly on virtual screens.
+The desktop adjusts to the screen. I use it at 1920x1080. Sizes from 1280x720 to 3440x1440 were only tested on virtual screens, and the boot menu has not been tested at other sizes.
 
 Hyprland chooses the display scale. If everything is too small or too large, set `scale` under `MONITORS` in `~/.config/hypr/hyprland.lua`, for example `scale = "1.5"`.
 
