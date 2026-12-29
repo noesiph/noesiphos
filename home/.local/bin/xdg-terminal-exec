@@ -1,0 +1,5 @@
+#!/bin/sh
+# Opens terminal programs in kitty
+case "$1" in --|-e) shift ;; esac
+[ $# -eq 0 ] && exec kitty
+exec kitty -- "$@"

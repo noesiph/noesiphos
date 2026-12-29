@@ -1,0 +1,24 @@
+name: Bug report
+description: Something doesn't work
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "**Check your logs and screenshots for private things first** (names, Wi-Fi names, file names, window titles). Everything here is public."
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: "What you did, what you expected, what you got instead" }
+    validations: { required: true }
+  - type: dropdown
+    id: part
+    attributes:
+      label: Which part
+      options: [Panel or popups, Windows and workspaces, Screenshots or recording, Lyrics or music, Theme (white / dark), An app config, Login screen or GRUB, Installing, Something else]
+    validations: { required: true }
+  - type: input
+    id: versions
+    attributes: { label: Versions, description: "Output of: pacman -Q hyprland quickshell" }
+    validations: { required: true }
+  - type: textarea
+    id: logs
+    attributes: { label: Logs, description: "For the shell: qs log | tail -40. For Hyprland: hyprctl configerrors", render: text }

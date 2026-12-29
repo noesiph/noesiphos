@@ -1,0 +1,25 @@
+# Scrolling
+set guioptions "shv"
+set scroll-step 80
+set scroll-page-aware true
+set adjust-open "width"
+set pages-per-row 1
+set page-v-padding 8
+set window-title-basename true
+set statusbar-home-tilde true
+
+set selection-clipboard clipboard
+
+# Colours and font
+include colors
+set font "IBM Plex Sans 11"
+
+# Extra keys
+map <PageDown> navigate next
+map <PageUp>   navigate previous
+map <C-Home>   goto top
+map <C-End>    goto bottom
+map <C-f>      focus_inputbar "/"
+map <C-0>      adjust_window width
+map <C-=>      zoom in
+map <C-->      zoom out

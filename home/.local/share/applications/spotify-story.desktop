@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Spotify Story
+Comment=Portrait music visualizer to record for a story
+Exec=spotify-story
+Icon=spotify
+Categories=AudioVideo;

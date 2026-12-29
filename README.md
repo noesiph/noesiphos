@@ -1,0 +1,137 @@
+# NoesiphOS
+
+My Arch Linux desktop. Hyprland with a Lua config, and a shell made with Quickshell.
+
+Black and grey with orange accents, square corners, and a dark and a white mode.
+
+![Desktop](screenshots/desktop.png)
+
+| | |
+|---|---|
+| ![Main panel](screenshots/panel.png) | ![Main panel, white mode](screenshots/panel-white.png) |
+| ![Window overview](screenshots/overview.png) | ![White mode](screenshots/white.png) |
+
+![Window info](screenshots/dossier.png)
+
+## Features
+
+| Feature | Shortcut |
+|---|---|
+| Main panel with launcher, mixer, notifications, music and system tiles | `SUPER + Space` |
+| Clipboard history | `SUPER + V` |
+| Window overview | `SUPER + Tab` |
+| Emoji and sticker picker | `SUPER + .` |
+| Quick notes | `SUPER + N` |
+| Settings app | `SUPER + ,` |
+| Shortcut list | hold `SUPER + /` |
+| White / dark mode | `SUPER + SHIFT + T` |
+| Main window with a scrolling column | `SUPER + P` |
+| Volume of a single app | `SUPER + SHIFT + scroll` |
+| Window info | hold `SUPER + I` |
+| Screenshot with a caption | `SUPER + middle drag` |
+| Screen recorder | `SUPER + O` |
+| Synced lyrics | `SUPER + Y` |
+| Countdown timer | `SUPER + SHIFT + N` |
+| Side terminal | `` SUPER + ` `` |
+| Control the mouse with the keyboard | `SUPER + K` |
+| File shelf | drag files to the top right corner |
+
+Also included:
+
+- Animated workspace squares
+- Volume, battery and song lines around the screen
+- Touchpad gestures for workspaces, volume and overview
+- Lock screen, SDDM and GRUB themes
+- Spotify Story, a portrait music visualizer
+- yyoutube, a terminal interface for yt-dlp
+- mpv player bar
+- LibreWolf theme for use with Sidebery
+- Frame cursor theme
+
+All shortcuts are in [HOTKEYS.md](HOTKEYS.md).
+
+## Install
+
+There is no installer. Back up your own configs first.
+
+```
+cp -r ~/.config ~/.config.bak
+```
+
+Install the packages:
+
+```
+sudo pacman -S --needed - < packages.txt
+yay -S --needed - < aur.txt
+```
+
+Copy the files:
+
+```
+cp -r home/.config/* ~/.config/
+cp -r home/.local/* ~/.local/
+fc-cache -f
+```
+
+Log out and choose Hyprland on the login screen.
+
+### Optional
+
+Login screen theme. To undo it, change `Current=` in `/etc/sddm.conf`.
+
+```
+sudo sh ~/.config/sddm-theme/noesiph/install.sh
+```
+
+GRUB theme. It only changes the look, not the boot entries. To undo it, restore `/etc/default/grub.bak-noesiph` and run `grub-mkconfig -o /boot/grub/grub.cfg`.
+
+```
+sudo sh ~/.config/grub-theme/noesiph/install.sh
+```
+
+LibreWolf theme. Copy `browser/librewolf/chrome` and `user.js` into your profile folder, which is listed in `about:profiles`. Paste `sidebery.css` into the Sidebery style editor.
+
+## Files
+
+| Folder | Contents |
+|---|---|
+| `home/.config/hypr` | Hyprland and hypridle |
+| `home/.config/quickshell` | Shell |
+| `home/.config` | kitty, yazi, fish, neovim, cava, btop, mpv, zathura, swayimg, kew, GTK |
+| `home/.config/sddm-theme` | Login screen theme |
+| `home/.config/grub-theme` | Boot menu theme |
+| `home/.local/bin` | Scripts |
+| `home/.local/share` | Fonts and cursor theme |
+| `browser/librewolf` | Browser theme |
+
+## Things to change
+
+| What | Where |
+|---|---|
+| Monitor | `MONITORS` in `~/.config/hypr/hyprland.lua` |
+| Default apps | `DEFAULT APPS` in the same file |
+| Keyboard layout | `KEYBOARD, MOUSE AND TOUCHPAD` in the same file |
+| Gaps, blur, sounds and other options | `SUPER + ,` |
+| Lock screen wallpaper | `wallpaper` in `~/.config/quickshell/LockScreen.qml` |
+| Notes folder | `QS_VAULT` environment variable, default `~/notes` |
+| Text recognition language | `lang=` in `~/.config/quickshell/ocr.sh` |
+| Currencies | `ShowOff.qml` and `ShowOffView.qml` in `~/.config/quickshell` |
+
+For previews on the mpv time line, add [thumbfast](https://github.com/po5/thumbfast) to `~/.config/mpv/scripts`.
+
+I use this on a 1920x1080 laptop. Other screen sizes are not tested.
+
+## Bugs
+
+[Open an issue](https://github.com/noesiph/noesiphos/issues/new/choose). Remove private information from logs and screenshots first.
+
+## Credits
+
+- [DotMatrix](https://github.com/Gissio/font_DotMatrix) font by Gissio
+- Share Tech Mono and IBM Plex fonts
+- [Hyprland](https://github.com/hyprwm/Hyprland) and [Quickshell](https://quickshell.org)
+- [gruvbox](https://github.com/morhetz/gruvbox) for the accent colours
+
+## License
+
+MIT. The fonts and third-party plugins keep their own licenses.

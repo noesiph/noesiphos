@@ -1,0 +1,157 @@
+:root {
+  --r-bg: #1c1c1c;   --r-panel: rgba(28, 28, 28, 0.95);  --r-raise: #262626;
+  --r-fg: #ffffff;   --r-dim: rgba(255, 255, 255, 0.50);    --r-line: rgba(255, 255, 255, 0.20);  --r-hover: rgba(255, 255, 255, 0.08);
+  --r-acc: #fe8019;  --r-on-acc: #1c1c1c;  --r-desk: #121212;
+  --r-mono: "IBM Plex Mono", monospace;  --r-sans: "IBM Plex Sans", sans-serif;  --r-label: "Share Tech Mono", monospace;
+  --r-brackets:
+    linear-gradient(var(--r-acc), var(--r-acc)) top left / 12px 2px,  linear-gradient(var(--r-acc), var(--r-acc)) top left / 2px 12px,
+    linear-gradient(var(--r-acc), var(--r-acc)) top right / 12px 2px, linear-gradient(var(--r-acc), var(--r-acc)) top right / 2px 12px,
+    linear-gradient(var(--r-acc), var(--r-acc)) bottom left / 12px 2px,  linear-gradient(var(--r-acc), var(--r-acc)) bottom left / 2px 12px,
+    linear-gradient(var(--r-acc), var(--r-acc)) bottom right / 12px 2px, linear-gradient(var(--r-acc), var(--r-acc)) bottom right / 2px 12px;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --r-bg: #d9d6d0;   --r-panel: rgba(217, 214, 208, 0.95);  --r-raise: #d3d0ca;
+    --r-fg: #000000;   --r-dim: rgba(0, 0, 0, 0.60);    --r-line: rgba(0, 0, 0, 0.25);  --r-hover: rgba(0, 0, 0, 0.08);
+    --r-acc: #af3a03;  --r-on-acc: #d9d6d0;  --r-desk: #aeaba6;
+  }
+}
+
+/* Browser colours */
+:root {
+  --toolbar-bgcolor: var(--r-bg) !important;           --toolbar-color: var(--r-fg) !important;
+  --toolbar-field-background-color: var(--r-raise) !important;  --toolbar-field-color: var(--r-fg) !important;
+  --toolbar-field-focus-background-color: var(--r-bg) !important; --toolbar-field-focus-color: var(--r-fg) !important;
+  --toolbar-field-focus-border-color: transparent !important;
+  --toolbarbutton-border-radius: 0 !important;  --tab-border-radius: 0 !important;
+  --arrowpanel-background: var(--r-bg) !important;     --arrowpanel-color: var(--r-fg) !important;
+  --arrowpanel-border-color: var(--r-line) !important; --arrowpanel-border-radius: 0 !important;
+  --arrowpanel-dimmed: var(--r-hover) !important;      --arrowpanel-dimmed-further: var(--r-line) !important;
+  --panel-separator-color: var(--r-line) !important;
+  --menu-background-color: var(--r-bg) !important;     --menu-color: var(--r-fg) !important;
+  --menu-border-color: var(--r-line) !important;       --menu-disabled-color: var(--r-dim) !important;
+  --menuitem-hover-background-color: var(--r-hover) !important;
+  --urlbarView-highlight-background: var(--r-acc) !important; --urlbarView-highlight-color: var(--r-on-acc) !important;
+  --urlbarView-hover-background: var(--r-hover) !important;
+  --focus-outline-color: var(--r-acc) !important;
+  --button-primary-bgcolor: var(--r-acc) !important;   --button-primary-color: var(--r-on-acc) !important;
+  --color-accent-primary: var(--r-acc) !important;
+  --border-radius-small: 0 !important; --border-radius-medium: 0 !important; --border-radius-large: 0 !important; --border-radius-circle: 0 !important;
+  --chrome-content-separator-color: transparent !important;
+  font-family: var(--r-sans) !important;
+}
+
+/* Hidden parts */
+#TabsToolbar { visibility: collapse !important; }
+#PersonalToolbar { display: none !important; }
+#toolbar-menubar { display: none !important; }
+#sidebar-main, #sidebar-header, #sidebar-panel-header { display: none !important; }
+
+#nav-bar-customization-target > :not(#urlbar-container):not(#unified-extensions-button):not(.webextension-browser-action):not(.unified-extensions-item):not(#PanelUI-menu-button) {
+  display: none !important;
+}
+#nav-bar-overflow-button { display: none !important; }
+#PanelUI-menu-button { display: flex !important; }
+
+/* Background */
+#main-window, #titlebar, #navigator-toolbox, #browser, #sidebar-box, #sidebar, #tabbrowser-tabbox {
+  background: var(--r-bg) !important;
+  background-image: none !important;
+  appearance: none !important;
+}
+#navigator-toolbox, #navigator-toolbox::before, #navigator-toolbox::after, #titlebar, #sidebar-box, #sidebar, #appcontent,
+#tabbrowser-tabbox, #tabbrowser-tabpanels, .browserContainer, .browserStack, .browserSidebarContainer, browser[type="content"] {
+  margin: 0 !important; padding: 0 !important; border: none !important; border-radius: 0 !important;
+  box-shadow: none !important; outline: none !important;
+}
+
+/* Sidebar */
+#sidebar-box { width: 240px !important; min-width: 160px !important; max-width: 400px !important;
+  background: var(--r-desk) !important; }
+#sidebar-splitter {
+  background: transparent !important; border: none !important;
+  width: 1px !important; min-width: 1px !important; opacity: 1 !important;
+}
+
+/* Address bar */
+#navigator-toolbox {
+  position: relative !important; height: 0 !important; min-height: 0 !important; max-height: 0 !important;
+  overflow: visible !important; z-index: 1000 !important;
+}
+#nav-bar {
+  position: absolute !important; top: 0; left: 0; right: 0;
+  background: var(--r-panel) !important; color: var(--r-fg) !important;
+  border: none !important; border-bottom: 1px solid var(--r-line) !important; box-shadow: none !important;
+  padding: 4px 8px !important;
+  opacity: 0 !important; pointer-events: none !important; transition: opacity 0.12s ease;
+}
+#nav-bar::before, #nav-bar::after { border: none !important; box-shadow: none !important; }
+#nav-bar:focus-within,
+#nav-bar:has(#PanelUI-menu-button[open]),
+#nav-bar:has(#unified-extensions-button[open]),
+#nav-bar:has(.webextension-browser-action[open]) {
+  opacity: 1 !important; pointer-events: auto !important;
+}
+
+#urlbar-background {
+  border-radius: 0 !important; border: 1px solid var(--r-line) !important;
+  background-color: var(--r-raise) !important; box-shadow: none !important; outline: none !important;
+}
+#urlbar[focused] > #urlbar-background, #urlbar[open] > #urlbar-background {
+  background: var(--r-brackets), var(--r-bg) !important; background-repeat: no-repeat !important;
+}
+#urlbar-input, .urlbar-input { font-family: var(--r-mono) !important; font-size: 13px !important; }
+#urlbar ::selection { background: var(--r-acc) !important; color: var(--r-on-acc) !important; }
+
+#urlbar, .urlbarView, #urlbar-results {
+  --urlbarview-background-color-selected: var(--r-acc) !important; --urlbarview-text-color-selected: var(--r-on-acc) !important;
+  --urlbarview-result-button-selected-background-color: var(--r-acc) !important; --urlbarview-result-button-selected-color: var(--r-on-acc) !important;
+  --urlbar-box-background-color-hover: var(--r-hover) !important;
+}
+.urlbarView { font-family: var(--r-sans) !important; }
+.urlbarView-row, .urlbarView-row-inner, .urlbarView-favicon, .urlbarView-button,
+.search-one-offs .searchbar-engine-one-off-item { border-radius: 0 !important; }
+.urlbarView-row[selected] .urlbarView-url, .urlbarView-row[selected] .urlbarView-action { color: var(--r-on-acc) !important; }
+.urlbarView-url, .urlbarView-action { font-family: var(--r-mono) !important; color: var(--r-dim) !important; }
+.urlbarView-row[type="tip"], .urlbarView-row[label]::before {
+  font-family: var(--r-label) !important; text-transform: uppercase; letter-spacing: 2px; font-size: 10px !important;
+}
+.search-panel-header, .search-panel-one-offs-header { font-family: var(--r-label) !important; text-transform: uppercase; letter-spacing: 2px; }
+
+toolbarbutton, .toolbarbutton-1 > .toolbarbutton-icon, .toolbarbutton-1 > .toolbarbutton-badge-stack,
+#urlbar .urlbar-icon, #identity-box, #tracking-protection-icon-container, .urlbar-page-action {
+  border-radius: 0 !important;
+}
+
+/* Popups */
+panel, menupopup, .panel-arrowcontent, panelview, .panel-subview-body, #downloadsPanel, #identity-popup, #permission-popup {
+  --panel-border-radius: 0 !important;
+  --panel-background-color: var(--r-bg) !important; --panel-text-color: var(--r-fg) !important;
+  --panel-background: var(--r-bg) !important; --panel-color: var(--r-fg) !important; --panel-border-color: var(--r-line) !important;
+  --panel-shadow-margin: 0px !important; --panel-shadow: none !important;
+  border-radius: 0 !important; font-family: var(--r-sans) !important;
+}
+menupopup { --panel-padding: 4px !important; }
+menupopup > menuitem, menupopup > menu, .subviewbutton, .panel-subview-footer-button, .toolbaritem-combined-buttons > .subviewbutton,
+.PanelUI-subView .subviewbutton, panelview .toolbarbutton-1 {
+  border-radius: 0 !important; padding-block: 5px !important;
+}
+menupopup > menuitem[_moz-menuactive], menupopup > menu[_moz-menuactive], .subviewbutton:hover {
+  background-color: var(--r-hover) !important; color: var(--r-fg) !important;
+  box-shadow: inset 2px 0 0 var(--r-acc) !important;
+}
+menuseparator, toolbarseparator { border-color: var(--r-line) !important; }
+.panel-header, .panel-header > h1, .panel-subview-header { font-family: var(--r-label) !important; text-transform: uppercase; letter-spacing: 2px; }
+#appMenu-fxa-label2, #appMenu-fxa-status2 { display: none !important; }
+
+.panel-footer button, panel button, .popup-notification-primary-button, .popup-notification-secondary-button { border-radius: 0 !important; }
+.popup-notification-primary-button, .panel-footer button[default] { background: var(--r-acc) !important; color: var(--r-on-acc) !important; }
+
+/* Other */
+#statuspanel-label { border-radius: 0 !important; background: var(--r-bg) !important; color: var(--r-dim) !important;
+  border: 1px solid var(--r-line) !important; font-family: var(--r-mono) !important; font-size: 11px !important; }
+tooltip { border-radius: 0 !important; background: var(--r-bg) !important; color: var(--r-fg) !important;
+  border: 1px solid var(--r-line) !important; font-family: var(--r-sans) !important; }
+findbar { background: var(--r-bg) !important; border-top: 1px solid var(--r-line) !important; font-family: var(--r-sans) !important; }
+findbar .findbar-textbox { border-radius: 0 !important; font-family: var(--r-mono) !important; }
+.notificationbox-stack notification-message { border-radius: 0 !important; }

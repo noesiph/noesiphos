@@ -1,0 +1,45 @@
+#!/bin/sh
+# Asks for the sudo password in the panel
+rt="${XDG_RUNTIME_DIR:-/tmp}"
+fifo="$rt/qs-askpass.fifo"
+cnt="$rt/qs-askpass.$PPID"
+
+n=$(cat "$cnt" 2>/dev/null || echo 0)
+n=$((n + 1))
+echo "$n" > "$cnt"
+find "$rt" -maxdepth 1 -name 'qs-askpass.[0-9]*' -mmin +2 -delete 2>/dev/null
+
+cmd=$(tr '\0' ' ' < "/proc/$PPID/cmdline" 2>/dev/null | sed 's/^sudo \(-[A-Za-z]* \)*//' | cut -c1-120)
+
+rm -f "$fifo"
+mkfifo -m 600 "$fifo" || exit 1
+trap 'qs ipc call panel authclose >/dev/null 2>&1; rm -f "$fifo"' EXIT INT TERM HUP
+
+if ! qs ipc call panel askpass "$1" "$n" "$cmd" >/dev/null 2>&1; then
+    if ! (true > /dev/tty) 2>/dev/null; then
+        [ -n "${WAYLAND_DISPLAY:-}" ] && command -v kitty >/dev/null || exit 1
+        f=$(mktemp "$rt/qs-askpass-pw.XXXXXX") || exit 1
+        kitty --class qs-askpass --title "sudo password" -o initial_window_width=60c \
+            -o initial_window_height=6c sh -c '
+            printf "sudo wants to run:\n  %s\n\n%s" "$2" "$1"
+            stty -echo; IFS= read -r pw; stty echo
+            printf "%s\n" "$pw" > "$0"' "$f" "$1" "$cmd" >/dev/null 2>&1
+        IFS= read -r pw < "$f"; rm -f "$f"
+        [ -n "$pw" ] || exit 1
+        printf '%s\n' "$pw"
+        exit 0
+    fi
+    printf '%s' "$1" > /dev/tty
+    stty -echo < /dev/tty
+    IFS= read -r pw < /dev/tty
+    stty echo < /dev/tty
+    printf '\n' > /dev/tty
+    printf '%s\n' "$pw"
+    exit 0
+fi
+
+IFS= read -r line < "$fifo"
+case "$line" in
+    OK:*) printf '%s\n' "${line#OK:}" ;;
+    *) exit 1 ;;
+esac

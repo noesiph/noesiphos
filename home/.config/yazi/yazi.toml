@@ -1,0 +1,40 @@
+[opener]
+image = [
+  { run = '~/.config/yazi/scripts/open-image.sh %s', orphan = true, desc = "imv (whole folder, arrows = next)", for = "unix" },
+  { run = 'imv %s', orphan = true, desc = "imv (just these)", for = "unix" },
+]
+play = [
+  { run = 'mpv --player-operation-mode=pseudo-gui -- %s', orphan = true, desc = "mpv", for = "unix" },
+  { run = 'vlc %s', orphan = true, desc = "VLC", for = "unix" },
+]
+zathura = [
+  { run = 'zathura %s', orphan = true, desc = "Zathura", for = "unix" },
+]
+musescore = [
+  { run = 'mscore %s', orphan = true, desc = "MuseScore", for = "unix" },
+]
+ouch = [
+  { run = 'ouch decompress --yes %s', desc = "Extract here (ouch)", for = "unix" },
+]
+appimage = [
+  { run = '~/.config/yazi/scripts/run-appimage.sh %s1', orphan = true, desc = "Run AppImage", for = "unix" },
+]
+
+[open]
+prepend_rules = [
+  { url = "*.{AppImage,appimage}", use = ["appimage", "edit", "open", "image", "play", "zathura", "musescore", "ouch", "extract", "reveal"] },
+  { url = "*.{mscz,mscx,musicxml,mxl}", use = ["musescore", "edit", "open", "image", "play", "zathura", "ouch", "extract", "appimage", "reveal"] },
+  { mime = "image/*", use = ["image", "edit", "open", "play", "zathura", "musescore", "ouch", "extract", "appimage", "reveal"] },
+  { mime = "{audio,video}/*", use = ["play", "edit", "open", "image", "zathura", "musescore", "ouch", "extract", "appimage", "reveal"] },
+  { mime = "application/pdf", use = ["zathura", "edit", "open", "image", "play", "musescore", "ouch", "extract", "appimage", "reveal"] },
+  { mime = "application/{zip,rar,7z*,tar,gzip,x-gzip,xz,x-xz,zstd,bzip*,x-bzip*,lzma,x-lzma,compress,archive,x-tar,x-7z-compressed,x-rar,x-zstd}", use = ["ouch", "extract", "edit", "open", "image", "play", "zathura", "musescore", "appimage", "reveal"] },
+  { mime = "{text/*,application/json,application/x-ndjson,*/javascript,*/xml,inode/x-empty}", use = ["edit", "open", "image", "play", "zathura", "musescore", "ouch", "extract", "appimage", "reveal"] },
+  { url = "*", use = ["open", "edit", "image", "play", "zathura", "musescore", "ouch", "extract", "appimage", "reveal"] },
+]
+
+[plugin]
+prepend_previewers = [
+  { mime = "application/{*zip,tar,x-tar,bzip2,x-bzip2,7z*,x-7z-compressed,rar,x-rar,xz,x-xz,zstd,x-zstd,gzip,x-gzip,java-archive}", run = "ouch" },
+  { url = "*.{docx,DOCX,odt,pptx,PPTX,odp}", run = 'piper -- ~/.config/yazi/scripts/doc-text.sh "$1" "$w"' },
+  { mime = "audio/*", run = 'piper -- ~/.config/yazi/scripts/audio-info.sh "$1"' },
+]

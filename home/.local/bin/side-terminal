@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Slides a terminal in and out on the right
+
+GROUP="${SIDE_TERMINAL_GROUP:-side-terminal}"
+SOCK="${XDG_RUNTIME_DIR:?}/$GROUP.sock"
+NAME=kitty-quick-access; [ "$GROUP" = side-terminal ] || NAME="$NAME-$GROUP"
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}/kitty/quick-access-terminal.conf"
+HOME_X="$(awk '$1 == "margin_left" { print $2 }' "$CONF")"
+GAP="$(awk '$1 == "margin_top" { print $2 }' "$CONF")"
+SLIDE_MS=280
+
+exec 9> "$SOCK.lock"
+flock -w 2 9 || exit 0
+
+panel() { timeout 2 kitten @ --to "unix:$SOCK" resize-os-window "$@" > /dev/null 2>&1; }
+
+leaving() { hyprctl eval "if sideTerminalLeaving then sideTerminalLeaving($1) end" > /dev/null 2>&1; }
+
+geometry() { hyprctl layers | awk -v ns="namespace: $NAME," 'index($0, ns) { for (i = 1; i < NF; i++) if ($i == "xywh:") { print $(i+1), $(i+2), $(i+3), $(i+4) + 0; exit } }'; }
+
+POINTER_FILE="$SOCK.pointer"
+point() { hyprctl eval "hl.dispatch(hl.dsp.cursor.move({ x = $1, y = $2 }))" > /dev/null 2>&1; }
+pointer() { hyprctl cursorpos | tr -d ','; }
+point_back() {
+    local px py ox oy
+    [ -f "$POINTER_FILE" ] || return 0
+    read -r ox oy < "$POINTER_FILE"; rm -f "$POINTER_FILE"
+    read -r px py < <(pointer)
+    if [ "$px" -ge "$x" ] && [ "$px" -lt $((x + width)) ] && [ "$py" -ge "$y" ] && [ "$py" -lt $((y + height)) ]; then point "$ox" "$oy"; fi
+}
+
+read -r x y width height < <(geometry)
+if [ -n "${width:-}" ]; then
+    trap 'leaving nil' EXIT
+    leaving "$((SLIDE_MS / 100)).$(((SLIDE_MS / 10) % 10))"
+    if panel --action=os-panel --incremental "margin-left=$((${HOME_X:-0} + width + ${GAP:-0}))"; then
+        printf -v wait "%d.%03d" $(((SLIDE_MS + 60) / 1000)) $(((SLIDE_MS + 60) % 1000))
+        sleep "$wait"
+        panel --action=hide
+        point_back
+        panel --action=os-panel --incremental "margin-left=${HOME_X:-0}"
+        exit 0
+    fi
+else
+    ss -lxH | grep -qF "$SOCK " || rm -f "$SOCK"
+fi
+leaving nil
+was="$(pointer)"
+kitten quick-access-terminal --detach -o app_id="$NAME" --instance-group "$GROUP" --listen-on "unix:$SOCK" 9>&-
+
+if [ -n "${width:-}" ]; then point_back; exit 0; fi
+for _ in $(seq 60); do
+    read -r x y width height < <(geometry) && [ -n "$width" ] && break
+    sleep 0.03
+done
+[ -n "${width:-}" ] || exit 0
+echo "$was" > "$POINTER_FILE"
+point $((x + width / 2)) $((y + height / 2))

@@ -1,0 +1,49 @@
+/* Every website */
+:root { scrollbar-width: thin; scrollbar-color: #555555 transparent; }
+::selection { background-color: #fe8019; color: #1c1c1c; }
+@media (prefers-color-scheme: light) {
+  :root { scrollbar-color: #9a9a9a transparent; }
+  ::selection { background-color: #af3a03; color: #d9d6d0; }
+}
+
+/* LibreWolf pages */
+@-moz-document url-prefix("about:"), url-prefix("chrome://"), url-prefix("resource://pdf.js"), url-prefix("moz-extension://") {
+  :root {
+    --r-bg: #1c1c1c; --r-box: #262626; --r-fg: #ffffff; --r-dim: rgba(255, 255, 255, 0.50); --r-line: rgba(255, 255, 255, 0.20); --r-hover: rgba(255, 255, 255, 0.08);
+    --r-acc: #fe8019; --r-on-acc: #1c1c1c;
+  }
+  @media (prefers-color-scheme: light) {
+    :root { --r-bg: #d9d6d0; --r-box: #e3e0da; --r-fg: #000000; --r-dim: rgba(0, 0, 0, 0.60); --r-line: rgba(0, 0, 0, 0.25); --r-hover: rgba(0, 0, 0, 0.08);
+            --r-acc: #af3a03; --r-on-acc: #d9d6d0; }
+  }
+}
+@-moz-document url-prefix("about:"), url-prefix("chrome://") {
+  :root {
+    --background-color-canvas: var(--r-bg) !important;  --background-color-box: var(--r-box) !important;
+    --in-content-page-background: var(--r-bg) !important; --in-content-box-background: var(--r-box) !important;
+    --text-color: var(--r-fg) !important; --in-content-page-color: var(--r-fg) !important; --text-color-deemphasized: var(--r-dim) !important;
+    --border-color: var(--r-line) !important; --border-color-card: var(--r-line) !important; --in-content-border-color: var(--r-line) !important;
+    --color-accent-primary: var(--r-acc) !important; --color-accent-primary-hover: var(--r-acc) !important; --color-accent-primary-active: var(--r-acc) !important;
+    --button-text-color-primary: var(--r-on-acc) !important;
+    --button-background-color-primary: var(--r-acc) !important; --button-background-color-primary-hover: var(--r-acc) !important;
+    --button-background-color: var(--r-box) !important; --button-background-color-hover: var(--r-hover) !important;
+    --link-color: var(--r-acc) !important; --link-color-hover: var(--r-acc) !important; --in-content-link-color: var(--r-acc) !important;
+    --focus-outline-color: var(--r-acc) !important;
+    --border-radius-small: 0 !important; --border-radius-medium: 0 !important; --border-radius-large: 0 !important; --border-radius-circle: 0 !important;
+    --font-family-system: "IBM Plex Sans", sans-serif !important;
+  }
+  body { background-color: var(--r-bg) !important; color: var(--r-fg) !important; font-family: "IBM Plex Sans", sans-serif !important; }
+  button, input, select, textarea, .card, moz-card, moz-box-item, dialog, .dialogBox, .navigation, .category, richlistitem { border-radius: 0 !important; }
+  h1, .main-heading, .header-name, .section-title, .heading-large, legend {
+    font-family: "Share Tech Mono", monospace !important; text-transform: uppercase; letter-spacing: 2px; font-weight: normal !important;
+  }
+  .category[selected], .category[aria-selected="true"] { color: var(--r-acc) !important; box-shadow: inset 2px 0 0 var(--r-acc) !important; }
+  code, pre, .url, .text-link.url, #errorShortDesc span { font-family: "IBM Plex Mono", monospace !important; }
+}
+@-moz-document url-prefix("resource://pdf.js") {
+  :root {
+    --body-bg-color: var(--r-bg) !important; --toolbar-bg-color: var(--r-bg) !important; --sidebar-toolbar-bg-color: var(--r-bg) !important;
+    --main-color: var(--r-fg) !important; --toolbar-border-color: var(--r-line) !important; --field-bg-color: var(--r-box) !important;
+    --button-hover-color: var(--r-hover) !important; --toggled-btn-bg-color: var(--r-hover) !important; --doorhanger-bg-color: var(--r-bg) !important;
+  }
+}

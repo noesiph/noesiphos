@@ -1,0 +1,31 @@
+#root.root {
+  --r-bg: #121212; --r-raise: #1c1c1c; --r-fg: #ffffff; --r-dim: rgba(255, 255, 255, 0.50); --r-line: rgba(255, 255, 255, 0.20); --r-hover: rgba(255, 255, 255, 0.08); --r-acc: #fe8019;
+  --frame-bg: var(--r-bg); background-color: var(--r-bg); --frame-fg: var(--r-fg); --toolbar-bg: var(--r-bg); --toolbar-fg: var(--r-dim); --toolbar-fg-active: var(--r-fg);
+  --popup-bg: var(--r-bg); --popup-fg: var(--r-fg); --s-popup-border: var(--r-line); --ctx-menu-fg: var(--r-fg);
+  --tabs-normal-fg: var(--r-dim); --tabs-activated-bg: var(--r-raise); --tabs-activated-fg: var(--r-fg); --tabs-activated-shadow: none;
+  --frame-el-shadow: none; --active-el-shadow: none; --frame-el-overlay-hover-bg: var(--r-hover);
+  --frame-el-overlay-selected-bg: var(--r-hover); --frame-el-overlay-selected-border: var(--r-acc);
+  --s-accent: var(--r-acc); --nav-btn-accent: var(--r-acc); --tabs-progress-bg: var(--r-acc);
+  --general-border-radius: 0px; --tabs-border-radius: 0px; --nav-btn-border-radius: 0px; --ctx-menu-opt-border-radius: 0px; --bookmarks-border-radius: 0px;
+  --tabs-height: 28px; --tabs-margin: 2px; --tabs-inner-gap: 6px; --general-margin: 4px;
+  --tabs-font: 13px "IBM Plex Sans", sans-serif; --tabs-count-font: 11px "Share Tech Mono", monospace;
+  --general-font-family: "IBM Plex Sans", sans-serif;
+}
+@media (prefers-color-scheme: light) {
+  #root.root { --r-bg: #aeaba6; --r-raise: #d9d6d0; --r-fg: #000000; --r-dim: rgba(0, 0, 0, 0.60); --r-line: rgba(0, 0, 0, 0.25); --r-hover: rgba(0, 0, 0, 0.08); --r-acc: #af3a03; }
+}
+
+.Tab[data-active="true"] .body { box-shadow: inset 2px 0 0 var(--r-acc); border: none; }
+.Tab .body:hover { background-color: var(--r-hover); }
+.Tab .ctx { width: 2px; left: 0; top: 3px; bottom: 3px; height: auto; border-radius: 0; }
+.Tab[data-active="true"] .ctx { left: 3px; }
+
+.NavigationBar { border-bottom: 1px solid var(--r-line); }
+.NavigationBar .nav-item { border-radius: 0; }
+.NavigationBar .nav-item[data-active="true"] { box-shadow: inset 0 -2px 0 var(--r-acc); border: none; }
+.NavigationBar .main-items .nav-item[data-class="panel"] .name-box { border-width: 0; }
+
+.PanelPlaceholder, .bookmark-node[data-type="separator"], .ctx-menu .title, .popup .title {
+  font-family: "Share Tech Mono", monospace; text-transform: uppercase; letter-spacing: 2px;
+}
+  html, body { background-color: var(--r-bg); }

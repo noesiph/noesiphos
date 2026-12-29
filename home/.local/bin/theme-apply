@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Sets the white or dark theme: theme-apply light | dark
+
+CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
+mode="${1:-$(grep -qE '"light": *true' "$CFG/quickshell/settings.json" 2>/dev/null && echo light || echo dark)}"
+case "$mode" in
+    light) bg=aeaba6; gtk=Adwaita ;;
+    dark)
+           bg=$(jq -r '(28 * (1 - (.hlDim // 0.35)) | floor) as $n | "0123456789abcdef" as $h
+                | ($h[($n/16|floor):($n/16|floor)+1] + $h[$n%16:$n%16+1]) * 3' "$HOME/.config/quickshell/settings.json" 2>/dev/null)
+           [ -n "$bg" ] || bg=121212
+           gtk=Adwaita-dark ;;
+    *) echo "usage: theme-apply [light|dark]" >&2; exit 2 ;;
+esac
+
+ln -sfn "noesiph-$mode.theme" "$CFG/btop/themes/noesiph.theme"
+ln -sfn "colors-$mode" "$CFG/zathura/colors"
+
+awww clear "$bg" &
+gsettings set org.gnome.desktop.interface gtk-theme "$gtk"
+gsettings set org.gnome.desktop.interface color-scheme "prefer-$mode"
+wait

@@ -1,0 +1,11 @@
+[mgr]
+prepend_keymap = [
+	{ on = [ "g", "u" ], run = "cd /run/media", desc = "Go to USB / SD drives" },
+	{ on = [ "g", "s" ], run = "cd ~/Pictures/Screenshots", desc = "Go to Screenshots" },
+	{ on = [ "g", "r" ], run = "cd ~/Videos/Recordings",    desc = "Go to Recordings" },
+	{ on = [ "g", "n" ], run = "cd ~/notes",                desc = "Go to notes" },
+	{ on = [ "g", "v" ], run = 'shell --orphan -- ~/.config/yazi/scripts/gallery.sh %h', desc = "Gallery: this folder as a grid of thumbnails" },
+	{ on = "C",          run = "plugin ouch",               desc = "Compress selection (ouch; name decides format: .zip .7z .tar.zst)" },
+	{ on = [ "c", "y" ], run = 'shell -- ~/.config/yazi/copy-files.sh %s', desc = "Copy file(s) to the system clipboard (paste in Discord etc.)" },
+	{ on = [ "c", "s" ], run = 'shell --block -- ~/.config/yazi/sizes.sh %s', desc = "Sizes of selection + free space on its drive" },
+]

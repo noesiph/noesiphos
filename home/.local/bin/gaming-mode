@@ -1,0 +1,20 @@
+#!/bin/sh
+# Turns blur off for games: gaming-mode toggle | on | off | status
+state="${XDG_RUNTIME_DIR:-/tmp}/gaming-mode"
+case "$1" in
+    on)  want=1 ;;
+    off) want=0 ;;
+    status) [ -e "$state" ] && echo on || echo off; exit 0 ;;
+    *)   if [ -e "$state" ]; then want=0; else want=1; fi ;;
+esac
+if [ "$want" = 1 ]; then
+    touch "$state"
+    hyprctl eval 'hl.config({ decoration = { blur = { enabled = false } } }) riceFloatBlur(false)' >/dev/null
+    qs ipc call gaming set true >/dev/null 2>&1
+    notify-send -a "Gaming mode" -t 1500 "Gaming mode ON" "Blur off"
+else
+    rm -f "$state"
+    hyprctl eval 'hl.config({ decoration = { blur = { enabled = true } } }) riceFloatBlur(true)' >/dev/null
+    qs ipc call gaming set false >/dev/null 2>&1
+    notify-send -a "Gaming mode" -t 1500 "Gaming mode OFF" "Blur back on"
+fi

@@ -1,0 +1,119 @@
+#!/bin/bash
+# Rolls back the package that crashed Hyprland
+#   rice-rescue           roll back and hold the package
+#   rice-rescue status    list held packages
+#   rice-rescue release   update a held package again
+#
+set -u
+CONF=${CONF:-/etc/pacman.conf}
+LOG=/var/log/pacman.log
+CACHE=/var/cache/pacman/pkg
+BAD=/var/lib/rice-rescue/bad
+DRY=${DRY:-}
+
+say()  { printf '\033[1m%s\033[0m\n' "$*"; }
+run()  { if [ -n "$DRY" ]; then echo "  [would run] $*"; else "$@"; fi; }
+ask()  { printf '%s [y/N] ' "$1"; read -r a; [ "$a" = y ] || [ "$a" = Y ]; }
+held() { pacman-conf --config "$CONF" IgnorePkg 2>/dev/null; }
+bad()  { awk -v p="$1" '$1==p{print $2}' "$BAD" 2>/dev/null; }
+
+hold() {
+    if grep -q '^IgnorePkg' "$CONF"; then
+        for p in "$@"; do held | grep -qx "$p" || run sudo sed -i "0,/^IgnorePkg.*/s//& $p/" "$CONF"; done
+    else
+        run sudo sed -i "/^\[options\]/a IgnorePkg = $*" "$CONF"
+    fi
+}
+unhold() {
+    for p in "$@"; do run sudo sed -i -E "/^IgnorePkg/ s/[[:space:]]$p([[:space:]]|$)/\1/" "$CONF"; done
+    run sudo sed -i '/^IgnorePkg *= *$/d' "$CONF"
+}
+
+reboot_offer() {
+    echo
+    say "Last step: restart so Hyprland starts fresh with your normal setup."
+    if ask "Restart the laptop now?"; then run systemctl reboot; else echo "Okay. Restart (or press SUPER + M) when ready."; fi
+}
+
+status() {
+    local h; h=$(held)
+    [ -z "$h" ] && { echo "Nothing is held. Updates are normal."; return; }
+    for p in $h; do
+        local cur new
+        cur=$(pacman -Q "$p" 2>/dev/null | cut -d' ' -f2)
+        new=$(pacman -Si "$p" 2>/dev/null | awk '/^Version/{print $3; exit}')
+        if [ -n "$new" ] && [ "$new" != "$cur" ] && bad "$p" | grep -qxF "$new"; then
+            echo "  $p: held at $cur  (newer $new is the version that crashed — keep waiting)"
+        elif [ -n "$new" ] && [ "$new" != "$cur" ]; then
+            echo "  $p: held at $cur  (newer: $new — try it with: rice-rescue release)"
+        else
+            echo "  $p: held at $cur  (no newer version yet)"
+        fi
+    done
+}
+
+release() {
+    local h; h=$(held)
+    [ -z "$h" ] && { echo "Nothing is held."; return; }
+    say "Held packages: $h"
+    ask "Stop holding them and update now? If Hyprland crashes again, just run rice-rescue again." || return
+    unhold $h
+    run sudo pacman -Syu
+    reboot_offer
+}
+
+rescue() {
+    local rep lib pkg cur prev
+    rep=${REP:-$(ls -t ~/.cache/hyprland/hyprlandCrashReport*.txt 2>/dev/null | head -1)}
+    if [ -z "$rep" ]; then
+        echo "No crash report found in ~/.cache/hyprland. Restarting usually fixes a one-off."
+        reboot_offer; return
+    fi
+    say "Newest crash: $(date -r "$rep" '+%F %R')"
+    grep -m1 'received signal' "$rep"
+
+    lib=$(sed -n '/^Backtrace:/,$p' "$rep" | grep -oE '/usr/lib/[^ (]+' \
+          | grep -vE '/(libc|libstdc\+\+|libgcc_s|libm|ld-linux[^/]*)\.so' | head -1)
+    if [ -n "$lib" ]; then pkg=$(pacman -Qqo "$lib" 2>/dev/null); else pkg=hyprland; fi
+    [ -z "$pkg" ] && pkg=hyprland
+    say "It crashed inside: ${lib:-Hyprland itself}  (package: $pkg)"
+
+    if held | grep -qx "$pkg"; then
+        echo "$pkg is already held at $(pacman -Q "$pkg" | cut -d' ' -f2), so this crash is from before the fix."
+        reboot_offer; return
+    fi
+
+    cur=$(pacman -Q "$pkg" | cut -d' ' -f2)
+    prev=$(grep -F "] upgraded $pkg (" "$LOG" | grep -F -- "-> $cur)" | tail -1 | sed -E 's/.*\((.*) -> .*/\1/')
+    if [ -z "$prev" ]; then
+        echo "$pkg $cur was not installed by an upgrade, so there is no older version to go back to."
+        echo "Try restarting. If it keeps crashing: 'sudo downgrade $pkg' lets you pick an older one."
+        reboot_offer; return
+    fi
+    echo "$pkg was updated $(grep -F "] upgraded $pkg (" "$LOG" | tail -1 | cut -c2-17 | tr T ' ') from $prev to $cur."
+
+    local pkgs=("$pkg") files=() p f
+    for p in $(pacman -Qq | grep -E "^$pkg-"); do
+        [ "$(pacman -Q "$p" | cut -d' ' -f2)" = "$cur" ] && pkgs+=("$p")
+    done
+    for p in "${pkgs[@]}"; do
+        f=$(ls "$CACHE/$p-$prev"-*.pkg.tar.zst 2>/dev/null | head -1)
+        [ -z "$f" ] && f="https://archive.archlinux.org/packages/${p:0:1}/$p/$p-$prev-x86_64.pkg.tar.zst"
+        files+=("$f")
+    done
+
+    ask "Go back to $prev for: ${pkgs[*]} and hold it there?" || return
+    run sudo pacman -U "${files[@]}" || { echo "Rollback failed. Try: sudo downgrade $pkg"; return 1; }
+    hold "${pkgs[@]}"
+    for p in "${pkgs[@]}"; do run sudo sh -c "mkdir -p ${BAD%/*}; echo '$p $cur' >> $BAD"; done
+    say "Done: ${pkgs[*]} rolled back to $prev and held."
+    echo "Updates will skip it. When a newer version shows up ('rice-rescue status'), try it with 'rice-rescue release'."
+    reboot_offer
+}
+
+case "${1:-}" in
+    status)  status ;;
+    release) release ;;
+    ""|rescue) rescue ;;
+    *) sed -n '2,6p' "$0" ;;
+esac

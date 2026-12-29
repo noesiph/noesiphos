@@ -1,0 +1,9 @@
+[SddmGreeterTheme]
+Name=noesiph
+Description=Monochrome HUD login matching the Quickshell panel
+Author=noesiph
+Version=1.0
+MainScript=Main.qml
+ConfigFile=theme.conf
+Theme-Id=noesiph
+QtVersion=6

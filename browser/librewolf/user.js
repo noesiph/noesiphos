@@ -1,0 +1,12 @@
+user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
+user_pref("extensions.activeThemeID", "default-theme@mozilla.org");
+user_pref("browser.compactmode.show", true);
+user_pref("browser.uidensity", 1);
+user_pref("widget.gtk.native-context-menus", false);
+user_pref("layout.css.prefers-color-scheme.content-override", 2);
+user_pref("privacy.resistFingerprinting", false);
+user_pref("privacy.fingerprintingProtection", true);
+user_pref("privacy.fingerprintingProtection.overrides", "+AllTargets,-CSSPrefersColorScheme,-CanvasImageExtractionPrompt,-CanvasExtractionBeforeUserInputIsBlocked,-CanvasExtractionFromThirdPartiesIsBlocked");
+user_pref("browser.startup.page", 3);
+user_pref("ui.key.menuAccessKeyFocuses", false);
+user_pref("layout.reflow.synthMouseMove", false);
