@@ -15,6 +15,7 @@ say()  { printf '\033[1m%s\033[0m\n' "$*"; }
 run()  { if [ -n "$DRY" ]; then echo "  [would run] $*"; else "$@"; fi; }
 ask()  { printf '%s [y/N] ' "$1"; read -r a; [ "$a" = y ] || [ "$a" = Y ]; }
 held() { pacman-conf --config "$CONF" IgnorePkg 2>/dev/null; }
+mine() { held | while read -r p; do [ -n "$(bad "$p")" ] && echo "$p"; done; }
 bad()  { awk -v p="$1" '$1==p{print $2}' "$BAD" 2>/dev/null; }
 
 hold() {
@@ -32,7 +33,7 @@ unhold() {
 reboot_offer() {
     echo
     say "Last step: restart so Hyprland starts fresh with your normal setup."
-    if ask "Restart the laptop now?"; then run systemctl reboot; else echo "Okay. Restart (or press SUPER + M) when ready."; fi
+    if ask "Restart the computer now?"; then run systemctl reboot; else echo "Okay. Restart (or press SUPER + M) when ready."; fi
 }
 
 status() {
@@ -43,9 +44,9 @@ status() {
         cur=$(pacman -Q "$p" 2>/dev/null | cut -d' ' -f2)
         new=$(pacman -Si "$p" 2>/dev/null | awk '/^Version/{print $3; exit}')
         if [ -n "$new" ] && [ "$new" != "$cur" ] && bad "$p" | grep -qxF "$new"; then
-            echo "  $p: held at $cur  (newer $new is the version that crashed — keep waiting)"
+            echo "  $p: held at $cur  (newer $new is the version that crashed, keep waiting)"
         elif [ -n "$new" ] && [ "$new" != "$cur" ]; then
-            echo "  $p: held at $cur  (newer: $new — try it with: rice-rescue release)"
+            echo "  $p: held at $cur  (newer: $new, try it with: rice-rescue release)"
         else
             echo "  $p: held at $cur  (no newer version yet)"
         fi
@@ -53,8 +54,8 @@ status() {
 }
 
 release() {
-    local h; h=$(held)
-    [ -z "$h" ] && { echo "Nothing is held."; return; }
+    local h; h=$(mine | paste -sd' ')
+    [ -z "$h" ] && { echo "Nothing is held by rice-rescue."; return; }
     say "Held packages: $h"
     ask "Stop holding them and update now? If Hyprland crashes again, just run rice-rescue again." || return
     unhold $h
@@ -87,7 +88,7 @@ rescue() {
     prev=$(grep -F "] upgraded $pkg (" "$LOG" | grep -F -- "-> $cur)" | tail -1 | sed -E 's/.*\((.*) -> .*/\1/')
     if [ -z "$prev" ]; then
         echo "$pkg $cur was not installed by an upgrade, so there is no older version to go back to."
-        echo "Try restarting. If it keeps crashing: 'sudo downgrade $pkg' lets you pick an older one."
+        echo "Try restarting. If it keeps crashing, install an older version from https://archive.archlinux.org/packages"
         reboot_offer; return
     fi
     echo "$pkg was updated $(grep -F "] upgraded $pkg (" "$LOG" | tail -1 | cut -c2-17 | tr T ' ') from $prev to $cur."
@@ -103,7 +104,7 @@ rescue() {
     done
 
     ask "Go back to $prev for: ${pkgs[*]} and hold it there?" || return
-    run sudo pacman -U "${files[@]}" || { echo "Rollback failed. Try: sudo downgrade $pkg"; return 1; }
+    run sudo pacman -U "${files[@]}" || { echo "Rollback failed. Older versions are at https://archive.archlinux.org/packages"; return 1; }
     hold "${pkgs[@]}"
     for p in "${pkgs[@]}"; do run sudo sh -c "mkdir -p ${BAD%/*}; echo '$p $cur' >> $BAD"; done
     say "Done: ${pkgs[*]} rolled back to $prev and held."

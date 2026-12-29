@@ -82,7 +82,13 @@ cp -r home/.local/* ~/.local/
 fc-cache -f
 ```
 
-Log out and choose Hyprland on the login screen.
+Turn on the login screen, network and Bluetooth, if your system does not use them yet:
+
+```
+sudo systemctl enable NetworkManager bluetooth sddm
+```
+
+Restart and choose Hyprland on the login screen.
 
 ### Optional
 

@@ -37,8 +37,8 @@ cp "$STATE/held" "$tmp/held"
 
 # Every version of every file that was ever published
 declare -A known old
-while read -r _ _ _ blob _ path; do known["$blob $path"]=1; done < <(git log --raw --no-abbrev --no-renames --root --format= -- home)
-while read -r _ _ blob path; do old["$path"]=$blob; done < <(git ls-tree -r "$last" -- home)
+while read -r _ _ _ blob _ path; do known["$blob $path"]=1; done < <(git -c core.quotePath=false log --raw --no-abbrev --no-renames --root --format= -- home)
+while read -r _ _ blob path; do old["$path"]=$blob; done < <(git -c core.quotePath=false ls-tree -r "$last" -- home)
 
 updated=(); merged=(); clash=(); added=(); removed=()
 
@@ -89,7 +89,7 @@ while read -r _ _ blob path; do
     fi
     [ $check = 1 ] || cp "$path" "$mine.new"
     clash+=("$to")
-done < <(git ls-tree -r HEAD -- home)
+done < <(git -c core.quotePath=false ls-tree -r HEAD -- home)
 
 # Files that are no longer part of NoesiphOS
 for path in "${!old[@]}"; do
