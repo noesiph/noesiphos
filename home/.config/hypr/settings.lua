@@ -1,1 +1,0 @@
-return { gapsIn = 4, gapsOut = 14, frameLone = true, dim = 0.35, rounding = 0, animations = true, dodgePopout = true, reelMain = 0.6, reelSide = 0.85, zoomStep = 0.7, trackpoint = 0.35, pointer = 0, naturalScroll = true, repeatRate = 25, repeatDelay = 600, hideCursor = false, ring = false, light = false, back = "121212" }

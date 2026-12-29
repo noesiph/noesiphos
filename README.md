@@ -52,7 +52,14 @@ All shortcuts are in [HOTKEYS.md](HOTKEYS.md).
 
 ## Install
 
-There is no installer. Back up your own configs first.
+Download the files:
+
+```
+git clone https://github.com/noesiph/noesiphos
+cd noesiphos
+```
+
+Back up your own configs:
 
 ```
 cp -r ~/.config ~/.config.bak
@@ -90,6 +97,23 @@ sudo sh ~/.config/grub-theme/noesiph/install.sh
 ```
 
 LibreWolf theme. Copy `browser/librewolf/chrome` and `user.js` into your profile folder, which is listed in `about:profiles`. Paste `sidebery.css` into the Sidebery style editor.
+
+## Update
+
+Run this in the `noesiphos` folder:
+
+```
+./update.sh
+```
+
+- Files you did not change are replaced.
+- Files you changed get the new parts and keep your changes.
+- If you changed the same lines, your file stays and the new version is saved next to it, ending in `.new`.
+- Everything that is replaced is backed up in `~/.local/share/noesiphos-backup`.
+
+`./update.sh --check` shows what would change. New packages are listed, not installed.
+
+Keep the `noesiphos` folder and do not edit the files inside it. To hear about new versions, choose Watch, Custom, Releases on GitHub.
 
 ## Files
 
