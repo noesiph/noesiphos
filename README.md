@@ -181,4 +181,4 @@ The Spotify Story window needs a screen at least 1080 pixels high. The boot menu
 
 ## License
 
-MIT. The fonts and third-party plugins keep their own licenses.
+MIT. The [fonts](licenses/FONTS.md) and third-party plugins keep their own licenses.
