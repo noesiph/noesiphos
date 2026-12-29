@@ -55,3 +55,11 @@ pavucontrol
 python-numpy
 python-gobject
 python-pillow
+qt6-multimedia
+qt6-multimedia-ffmpeg
+rtkit
+upower
+xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk
+ttf-nerd-fonts-symbols-mono
+noto-fonts

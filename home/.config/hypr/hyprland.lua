@@ -16,7 +16,6 @@ hl.monitor({ output = "eDP-1", mode = "preferred", position = "0x0", scale = "au
 
 local terminal = "kitty --single-instance"
 local fileManager = "kitty -e yazi"
-local menu = "wofi --show drun"
 local browser = "librewolf"
 
 -------------------
@@ -31,6 +30,8 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("awww-daemon")
 	hl.exec_cmd("sleep 1 && " .. os.getenv("HOME") .. "/.local/bin/theme-apply")
 end)
+
+if not os.getenv("EDITOR") then hl.env("EDITOR", "nvim") end
 
 -------------------------------
 ---- ENVIRONMENT VARIABLES ----

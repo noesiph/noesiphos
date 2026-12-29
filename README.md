@@ -62,6 +62,7 @@ cd noesiphos
 Back up your own configs:
 
 ```
+mkdir -p ~/.config ~/.local
 cp -r ~/.config ~/.config.bak
 ```
 
@@ -72,7 +73,7 @@ sudo pacman -S --needed - < packages.txt
 yay -S --needed - < aur.txt
 ```
 
-The second command needs [yay](https://github.com/Jguer/yay). `easyeffects` is optional and adds sound effects to the mixer.
+The second command needs [yay](https://github.com/Jguer/yay). Optional: `easyeffects` adds sound effects to the mixer, `noto-fonts-cjk` adds Chinese, Japanese and Korean text.
 
 Copy the files:
 
@@ -91,6 +92,12 @@ sudo systemctl enable NetworkManager bluetooth sddm
 Restart and choose Hyprland on the login screen.
 
 ### Optional
+
+Use fish as your shell. It asks for the `sudo` password in the panel.
+
+```
+chsh -s /usr/bin/fish
+```
 
 Login screen theme. To undo it, change `Current=` in `/etc/sddm.conf`.
 
