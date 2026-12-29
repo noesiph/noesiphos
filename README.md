@@ -160,7 +160,9 @@ For previews on the mpv time line, add [thumbfast](https://github.com/po5/thumbf
 
 ## Screen sizes
 
-The desktop adjusts to the screen. I use it at 1920x1080. Sizes from 1280x720 to 3440x1440 were only tested on virtual screens, and the boot menu has not been tested at other sizes.
+The desktop, login screen and boot menu adjust to the screen. I use it at 1920x1080. In a virtual machine it was also tested at 1280x800, 1366x768, 4K and upright.
+
+With two screens, the panel opens on the screen you are using. The workspace squares, the desktop number and the side lines stay on one screen.
 
 Hyprland chooses the display scale. If everything is too small or too large, set `scale` under `MONITORS` in `~/.config/hypr/hyprland.lua`, for example `scale = "1.5"`.
 

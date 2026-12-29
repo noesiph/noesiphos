@@ -63,3 +63,10 @@ xdg-desktop-portal-hyprland
 xdg-desktop-portal-gtk
 ttf-nerd-fonts-symbols-mono
 noto-fonts
+poppler
+fd
+ripgrep
+fzf
+zoxide
+7zip
+unzip
