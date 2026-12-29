@@ -72,6 +72,8 @@ sudo pacman -S --needed - < packages.txt
 yay -S --needed - < aur.txt
 ```
 
+The second command needs [yay](https://github.com/Jguer/yay). `easyeffects` is optional and adds sound effects to the mixer.
+
 Copy the files:
 
 ```
@@ -143,7 +145,13 @@ Keep the `noesiphos` folder and do not edit the files inside it. To hear about n
 
 For previews on the mpv time line, add [thumbfast](https://github.com/po5/thumbfast) to `~/.config/mpv/scripts`.
 
-I use this on a 1920x1080 laptop. Other screen sizes are not tested.
+## Screen sizes
+
+The panel, widgets, side terminal, login screen and boot menu adjust to the screen. They were tested at 1280x720, 1366x768, 1920x1080, 2560x1440 and 3440x1440, mostly on virtual screens.
+
+Hyprland chooses the display scale. If everything is too small or too large, set `scale` under `MONITORS` in `~/.config/hypr/hyprland.lua`, for example `scale = "1.5"`.
+
+The Spotify Story window needs a screen at least 1080 pixels high. The boot menu uses 1920x1080 on screens above 1600 lines.
 
 ## Bugs
 

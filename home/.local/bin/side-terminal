@@ -5,8 +5,10 @@ GROUP="${SIDE_TERMINAL_GROUP:-side-terminal}"
 SOCK="${XDG_RUNTIME_DIR:?}/$GROUP.sock"
 NAME=kitty-quick-access; [ "$GROUP" = side-terminal ] || NAME="$NAME-$GROUP"
 CONF="${XDG_CONFIG_HOME:-$HOME/.config}/kitty/quick-access-terminal.conf"
-HOME_X="$(awk '$1 == "margin_left" { print $2 }' "$CONF")"
 GAP="$(awk '$1 == "margin_top" { print $2 }' "$CONF")"
+COLS="$(awk '$1 == "columns" { print $2 + 0 }' "$CONF")"
+read -r SX SW < <(hyprctl monitors -j | jq -r '.[] | select(.focused) | "\(.x) \((if .transform % 2 == 1 then .height else .width end) / .scale | floor)"')
+HOME_X=$((${SW:-1920} - ${COLS:-800} - ${GAP:-14} - 22)); [ "$HOME_X" -ge 0 ] || HOME_X=0
 SLIDE_MS=280
 
 exec 9> "$SOCK.lock"
@@ -46,7 +48,7 @@ else
 fi
 leaving nil
 was="$(pointer)"
-kitten quick-access-terminal --detach -o app_id="$NAME" --instance-group "$GROUP" --listen-on "unix:$SOCK" 9>&-
+kitten quick-access-terminal --detach -o app_id="$NAME" -o margin_left="$HOME_X" --instance-group "$GROUP" --listen-on "unix:$SOCK" 9>&-
 
 if [ -n "${width:-}" ]; then point_back; exit 0; fi
 for _ in $(seq 60); do

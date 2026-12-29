@@ -3,10 +3,18 @@ import QtQuick.Effects
 import "components"
 
 Rectangle {
-    id: root
+    id: display
     width: 1920
     height: 1080
     color: "black"
+
+Item {
+    id: root
+    readonly property real fit: display.height < 900 ? display.height / 900 : display.height > 1300 ? display.height / 1080 : 1
+    width: display.width / fit
+    height: display.height / fit
+    scale: fit
+    transformOrigin: Item.TopLeft
 
     readonly property color accent: "#fe8019"
     readonly property real cx: width / 2
@@ -317,4 +325,5 @@ Rectangle {
             MouseArea { anchors.fill: parent; anchors.margins: -8; cursorShape: Qt.PointingHandCursor; onClicked: root.powerOpen = true }
         }
     }
+}
 }

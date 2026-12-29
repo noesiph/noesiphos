@@ -2331,9 +2331,12 @@ ShellRoot {
 
         Item {
             id: stage
-            anchors.fill: parent
+            readonly property real fit: Math.min(1, win.width / 1340, win.height / 960)
+            anchors.centerIn: parent
+            width: win.width / fit
+            height: win.height / fit
             opacity: root.open ? 1 : 0
-            scale: root.open ? 1 : Motion.fromScale
+            scale: fit * (root.open ? 1 : Motion.fromScale)
             Behavior on opacity { NumberAnimation { duration: root.open ? Motion.openMs : Motion.closeMs; easing.type: Motion.fade } }
             Behavior on scale { NumberAnimation { duration: root.open ? Motion.openMs : Motion.closeMs; easing.type: Easing.BezierSpline; easing.bezierCurve: root.open ? Motion.punch : Motion.punchOut } }
 

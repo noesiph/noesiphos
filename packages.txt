@@ -45,3 +45,13 @@ yt-dlp
 awww
 kew
 sddm
+git
+librewolf
+hyprpolkitagent
+imv
+ouch
+zbar
+pavucontrol
+python-numpy
+python-gobject
+python-pillow

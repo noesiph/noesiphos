@@ -24,6 +24,7 @@ PanelWindow {
 
     readonly property real cx: width / 2
     readonly property real cy: height / 2
+    readonly property real fit: Math.min(1, width / 1460, height / 960)
 
     // Animation clock
     property real t: 0
@@ -140,8 +141,8 @@ PanelWindow {
         readonly property real sgy: ey >= hy ? 1 : -1
         readonly property real sx: horiz ? hx + sgx * 30 : hx
         readonly property real sy: horiz ? hy : hy + sgy * 30
-        readonly property real px: horiz ? ex - sgx * (card ? card.width / 2 : 0) : ex
-        readonly property real py: horiz ? ey : ey - sgy * (card ? card.height / 2 : 0)
+        readonly property real px: horiz ? ex - sgx * (card ? card.width / 2 * v.fit : 0) : ex
+        readonly property real py: horiz ? ey : ey - sgy * (card ? card.height / 2 * v.fit : 0)
         readonly property var pts: {
             const a = horiz ? Math.abs(py - sy) : Math.abs(px - sx)
             const b = horiz ? Math.abs(px - sx) : Math.abs(py - sy)
@@ -219,9 +220,9 @@ PanelWindow {
             }
         }
 
-        x: v.cx + offX * enter - width / 2
-        y: v.cy + offY * enter - height / 2
-        scale: 0.25 + 0.75 * Math.max(0, enter)
+        x: v.cx + offX * v.fit * enter - width / 2
+        y: v.cy + offY * v.fit * enter - height / 2
+        scale: v.fit * (0.25 + 0.75 * Math.max(0, enter))
         opacity: Math.min(1, Math.max(0, enter) * 1.6)
         rotation: tilt
 
@@ -259,8 +260,8 @@ PanelWindow {
                 else v.ctl.savePos(card.name, card.offX, card.offY)
             }
             onTranslationChanged: {
-                card.offX = card.sx + translation.x
-                card.offY = card.sy + translation.y
+                card.offX = card.sx + translation.x / v.fit
+                card.offY = card.sy + translation.y / v.fit
                 card.tilt = Math.max(-9, Math.min(9, (translation.x - card.lastTx) * 0.8))
                 card.lastTx = translation.x
                 still.restart()

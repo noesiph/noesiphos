@@ -6,9 +6,9 @@ hl.monitor({
 	output = "",
 	mode = "preferred",
 	position = "auto",
-	scale = "1.0",
+	scale = "auto",
 })
-hl.monitor({ output = "eDP-1", mode = "preferred", position = "0x0", scale = "1.0" })
+hl.monitor({ output = "eDP-1", mode = "preferred", position = "0x0", scale = "auto" })
 
 ----------------------
 ---- DEFAULT APPS ----
@@ -389,6 +389,13 @@ hl.bind(
 	{ description = "System · Log out" }
 )
 
+local function floatSize()
+	local m = hl.get_active_monitor()
+	local s = m and (m.scale or 1) or 1
+	local k = m and math.min(1, m.width / s * 0.9 / 1280, m.height / s * 0.85 / 720) or 1
+	return { x = math.floor(1280 * k), y = math.floor(720 * k) }
+end
+
 ----------------------------------
 ---- SHORTCUTS: FLOAT AND PIN ----
 ----------------------------------
@@ -397,7 +404,7 @@ hl.bind(mainMod .. " + T", function()
 	local w = hl.get_active_window()
 	if w ~= nil and not w.floating then
 		hl.dispatch(hl.dsp.window.float({ action = "set" }))
-		hl.dispatch(hl.dsp.window.resize({ x = 1280, y = 720 }))
+		hl.dispatch(hl.dsp.window.resize(floatSize()))
 		hl.dispatch(hl.dsp.window.center())
 	else
 		hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
@@ -423,7 +430,7 @@ hl.bind(mainMod .. " + SHIFT + P", function()
 	if not w.floating then
 		pinFloated[w.address] = true
 		hl.dispatch(hl.dsp.window.float({ action = "set" }))
-		hl.dispatch(hl.dsp.window.resize({ x = 1280, y = 720 }))
+		hl.dispatch(hl.dsp.window.resize(floatSize()))
 		hl.dispatch(hl.dsp.window.center())
 	end
 	hl.dispatch(hl.dsp.window.pin({ action = "set" }))

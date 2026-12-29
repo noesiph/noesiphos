@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 import os
+import sys
 from PIL import Image, ImageDraw, ImageFont
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-W, H = 1920, 1080
-FONT = os.path.expanduser("~/.local/share/fonts/ShareTechMono-Regular.ttf")
+W, H = (int(sys.argv[1]), int(sys.argv[2])) if len(sys.argv) > 2 else (1920, 1080)
+HERE = sys.argv[3] if len(sys.argv) > 3 else os.path.dirname(os.path.abspath(__file__))
+FONT = os.environ.get("NOESIPH_FONT") or os.path.expanduser("~/.local/share/fonts/ShareTechMono-Regular.ttf")
 BASE = (14, 14, 14)
 ORANGE = (254, 128, 25)
 LINE = (68, 68, 68)
