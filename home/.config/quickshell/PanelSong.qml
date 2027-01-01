@@ -3,7 +3,9 @@ import QtQuick
 PanelArm {
     id: head
     property var ff
-    who: "media"; dy: -1; fullH: 162
+    who: "media"; dy: -1; fullH: 170; contentY: 8
+    title: "Song"
+    note: player ? (player.identity || "").toUpperCase() : ""
     focused: host.focusId === "media" || host.focusId === "apps"
     readonly property var player: host.player
     readonly property bool sel: host.focusId === "media"
@@ -17,11 +19,11 @@ PanelArm {
     Timer { running: head.host.open && head.on && !!head.player && head.player.isPlaying && !head.dragging; interval: 500; repeat: true; triggeredOnStart: true; onTriggered: head.player.positionChanged() }
 
     Item {
-        x: -8; y: 8; width: parent.width + 16; height: 96
+        x: -4; y: 8; width: parent.width + 8; height: 94
         FrameTarget { frame: head.ff; selected: head.sel }
         MouseArea { anchors.fill: parent; onClicked: head.host.goto("media") }
     }
-    readonly property string song: player ? player.trackTitle || "Unknown track" : "Nothing playing"
+    readonly property string song: player ? Track.line(player.trackTitle) || "Unknown track" : "Nothing playing"
     onSongChanged: if (on) swap.restart()
     ParallelAnimation {
         id: swap
@@ -32,7 +34,7 @@ PanelArm {
         id: names
         width: parent.width
         Text { y: 14; width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; text: head.song; color: Theme.c("#ffffff"); font.family: "IBM Plex Sans"; font.pixelSize: 17; font.weight: Font.Medium }
-        Text { y: 38; width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; text: head.player ? head.player.trackArtist || "" : ""; color: Theme.c("#99ffffff"); font.family: "IBM Plex Sans"; font.pixelSize: 12 }
+        Text { y: 38; width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText; text: head.player ? Track.line(head.player.trackArtist) : ""; color: Theme.c("#99ffffff"); font.family: "IBM Plex Sans"; font.pixelSize: 12 }
     }
     Row {
         y: 63; spacing: 3
@@ -56,8 +58,8 @@ PanelArm {
         onCanceled: head.dragging = false
     }
     component Small: Text { textFormat: Text.PlainText; y: 80; color: Theme.c("#80ffffff"); font.family: "Share Tech Mono"; font.pixelSize: 11; font.letterSpacing: 1.5 }
-    Small { visible: head.ok; text: head.ok ? head.host.fmtTime(head.frac * head.player.length) : "" }
-    Small { visible: head.ok; anchors.right: parent.right; anchors.rightMargin: 6; text: head.ok ? head.host.fmtTime(head.player.length) : "" }
+    Small { visible: head.ok; text: head.ok ? Track.time(head.frac * head.player.length) : "" }
+    Small { visible: head.ok; anchors.right: parent.right; anchors.rightMargin: 6; text: head.ok ? Track.time(head.player.length) : "" }
     Row {
         anchors.horizontalCenter: parent.horizontalCenter; spacing: 20
         visible: !!head.player

@@ -102,7 +102,8 @@ Scope {
         return (n.name || "").indexOf("venmic") === 0 || prop(n, "node.description").indexOf("venmic") === 0
     }
     readonly property var appStreams: outStreams.filter(n =>
-        prop(n, "media.class") === "Stream/Output/Audio" && !isEE(n) && !isVenmic(n))
+        prop(n, "media.class") === "Stream/Output/Audio" && !isEE(n) && !isVenmic(n)
+        && n.name !== "quickshell")
 
     function appKey(n) {
         return (prop(n, "application.process.binary") || prop(n, "application.name") || n.name || String(n.id)).toLowerCase()

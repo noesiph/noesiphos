@@ -38,6 +38,7 @@ Hold `SUPER + /` to see the shortcuts on screen. SUPER is the Windows key.
 |---|---|
 | SUPER + Q | Close |
 | SUPER + F | Fullscreen |
+| SUPER (hold, in fullscreen) | Show the workspace squares |
 | SUPER + T | Float or tile |
 | SUPER + SHIFT + P | Pin on every workspace |
 | SUPER + J | Flip the split |
@@ -80,6 +81,7 @@ Browsers and Electron apps are resized when you release the button.
 | SUPER + Space | Main panel |
 | SUPER + V | Clipboard history |
 | SUPER + N | Quick note |
+| SUPER + H | File shelf |
 | SUPER + . | Emoji and stickers |
 | SUPER + / (hold) | Shortcut list |
 | SUPER + Y | Lyrics of the current Spotify song |
@@ -396,9 +398,25 @@ Vimium C uses its default keys, except J for the next tab and K for the previous
 | Drag files to the top right corner | Store them |
 | Drag from the shelf | Drop all stored files |
 | Hold SUPER while dropping | Keep them on the shelf |
-| Right-click | Empty it |
+| Middle-click | Send them with LocalSend |
+| Hold the middle button | Choose the device |
+| Right-click | Empty it, or stop sending |
 
-The original files are not moved.
+The original files are not moved. Sending needs `localsend-cli-bin`, see Optional in the README.
+
+### With the keyboard
+
+Copy files in yazi with C Y, then press SUPER + H. An empty shelf takes them right away.
+
+| Keys | Action |
+|---|---|
+| SUPER + H | Open or close |
+| Enter | Send |
+| D | Choose the device |
+| V | Add copied files or a screenshot |
+| C | Copy all stored files |
+| X | Empty it |
+| Esc | Close |
 
 ## Problems
 

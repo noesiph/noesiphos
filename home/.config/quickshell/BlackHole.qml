@@ -28,11 +28,11 @@ Scope {
     property string note: ""
 
     readonly property bool live: on && (!hidden || pulling)
-    readonly property bool alive: live && (files.length > 0 || near || peeking || pulling || fetching > 0 || note !== "")
-    readonly property bool opened: near || peeking || pulling || hovered
+    readonly property bool alive: live && (files.length > 0 || near || peeking || pulling || fetching > 0 || note !== "" || busy || choosing || keys)
+    readonly property bool opened: near || peeking || pulling || hovered || busy || choosing || keys
     readonly property bool linked: live && (near || peeking || pulling)
     readonly property bool twin: pulling && superHeld
-    readonly property rect area: Qt.rect(win.screenW - box.s, 0, box.s, box.s)
+    readonly property rect area: menuOn ? Qt.rect(win.screenW - win.width, 0, win.width, win.height) : Qt.rect(win.screenW - box.s, 0, box.s, box.s)
     readonly property bool wantsMouse: alive && files.length > 0
 
     // Pile
@@ -94,6 +94,147 @@ Scope {
         }
     }
 
+    // Sending with LocalSend
+    property bool busy: sender.running
+    property bool choosing: false
+    property var devices: []
+    property var sending: []
+    property bool looking: false
+    property string who: ""
+    property bool offered: false
+    property real sent: 0
+    property string why: ""
+    property string tail: ""
+
+    function send(args, withFiles) {
+        if (sender.running || !files.length) return
+        choosing = false; devices = []; who = args[0] === "pick" ? args[1] : ""; offered = false; sent = 0; why = ""; tail = ""
+        sending = withFiles ? files.slice() : []
+        looking = !withFiles
+        sender.command = [Quickshell.shellDir + "/hole-send.sh"].concat(args, sending.map(path).filter(p => p))
+        sender.running = true
+    }
+    function stopSending() { if (sender.running) { why = "stopped"; sender.running = false } }
+    function read(data) {
+        const lines = (tail + data).replace(/\x1b\[[0-9;]*m/g, "").replace(/\x1b\[[0-9;?]*[A-Za-z]/g, "\r").split(/[\r\n]+/)
+        tail = lines.pop().slice(-2000)
+        for (const l of lines) line(l)
+        line(tail)
+    }
+    function bytes(n, unit) { return parseFloat(n) * Math.pow(1000, ["B", "KB", "MB", "GB", "TB"].indexOf(unit)) }
+    function line(l) {
+        let m = l.match(/^D (.+) \(([0-9A-Fa-f.:]+)(%[^)]*)?\)$/)
+        if (m) {
+            if (!devices.some(d => d.ip === m[2])) devices = devices.concat([{ name: m[1], ip: m[2] }])
+            return
+        }
+        m = l.match(/^S (.+) \[[#-]+\] ([\d.]+) ([KMGT]?B) \/ ([\d.]+) ([KMGT]?B) /)
+        if (m) {
+            who = m[1]; offered = true
+            const all = bytes(m[4], m[5])
+            sent = all > 0 ? Math.min(1, bytes(m[2], m[3]) / all) : 0
+            return
+        }
+        m = l.match(/^S (?:.*): (Declined|Blocked by another session|Cancelled by receiver|PIN required|all files were declined)/)
+        if (m) why = ({ "Declined": "declined", "all files were declined": "declined", "Blocked by another session": "device is busy",
+                        "Cancelled by receiver": "stopped by the device", "PIN required": "turn off its PIN first" })[m[1]]
+    }
+    function sendEnded(code) {
+        const err = sendErr.text
+        if (code === 0 && !looking) {
+            const gone = sending
+            files = files.filter(u => gone.indexOf(u) < 0)
+            keys = false
+            say("sent to " + who)
+        } else if (why !== "") refuse(why)
+        else if (/not installed/.test(err)) refuse("no localsend-cli")
+        else if (/in use/i.test(err)) refuse("close LocalSend first")
+        else if (/not discovered|ambiguous/.test(err)) {
+            if (devices.length) { choosing = true; chooseEnd.restart() }
+            else refuse("no device found")
+        } else refuse("sending failed")
+        sending = []; sent = 0
+    }
+    Process {
+        id: sender
+        stdout: SplitParser { splitMarker: ""; onRead: data => hole.read(data) }
+        stderr: StdioCollector { id: sendErr }
+        onExited: code => Qt.callLater(hole.sendEnded, code)
+    }
+    onFilesChanged: { if (!files.length) choosing = false; if (loaded) store.setText(JSON.stringify(files)) }
+    Timer { id: chooseEnd; interval: 12000; onTriggered: if (listMouse.hovered || hole.keys) restart(); else hole.choosing = false }
+
+    // Keyboard
+    property bool canSend: false
+    Process { id: sendCheck; running: true; command: ["sh", "-c", "command -v localsend-cli"]; onExited: code => hole.canSend = code === 0 }
+    property bool keys: false
+    property string lastTaken: ""
+    readonly property bool menuOn: choosing || (keys && !busy)
+    readonly property var wanted: !menuOn ? null
+        : choosing ? devices.map(d => ({ text: d.name, key: "", run: () => hole.send(["pick", d.name, d.ip], true) }))
+        : files.length ? (canSend ? [{ text: "Send", key: "Enter", run: () => hole.send(["auto"], true) },
+                                     { text: "Choose device", key: "D", run: () => hole.send(["look"], false) }] : []).concat([
+                          { text: "Add copied files", key: "V", run: () => hole.paste(true) },
+                          { text: "Copy all", key: "C", run: hole.copyAll },
+                          { text: "Empty", key: "X", run: hole.empty }])
+        : [{ text: "Add copied files", key: "V", run: () => hole.paste(true) }]
+    property var rows: []
+    property int sel: -1
+    onWantedChanged: if (wanted) { if (wanted.length !== rows.length) sel = keys ? 0 : -1; rows = wanted }
+    onMenuOnChanged: sel = keys ? 0 : -1
+    readonly property string title: note !== "" ? note : choosing ? "send to" : !files.length ? "empty"
+        : files.length === 1 ? path(files[0]).replace(/\/$/, "").split("/").pop() : files.length + " files"
+
+    function toggleKeys() {
+        if (keys) { release(); return }
+        if (!live) return
+        keys = true
+        keysEnd.restart()
+        sendCheck.running = true
+        if (files.length) check(); else paste(false)
+    }
+    function release() { keys = false; choosing = false }
+    onHiddenChanged: if (hidden) release()
+    onOfferedChanged: if (offered) keys = false
+    Timer { id: keysEnd; interval: 60000; onTriggered: hole.release() }
+
+    function paste(all) {
+        if (paster.running) return
+        paster.command = [Quickshell.shellDir + "/hole-paste.sh", all ? "all" : "auto"]
+        paster.running = true
+    }
+    Process {
+        id: paster
+        stdout: StdioCollector { id: pasted }
+        stderr: StdioCollector { id: pasteErr }
+        onExited: code => Qt.callLater(() => {
+            const auto = paster.command[1] === "auto", got = pasted.text.trim()
+            if (code !== 0 || got === "") { if (!auto) hole.refuse(pasteErr.text.trim() || "no files copied"); return }
+            if (auto && got === hole.lastTaken) return
+            hole.lastTaken = got
+            if (hole.add(got.split("\n"))) { box.gulp(); hole.sel = 0; hole.check() }
+            else if (!auto) hole.say("already in it")
+        })
+    }
+    function copyAll() {
+        Quickshell.execDetached(["sh", "-c", 'printf "%s\\r\\n" "$@" | wl-copy --type text/uri-list', "sh"].concat(files))
+        lastTaken = files.join("\n")
+        release()
+        say("copied")
+    }
+    function key(ev) {
+        const k = ev.key
+        keysEnd.restart()
+        ev.accepted = true
+        if (k === Qt.Key_Escape) { if (choosing && files.length) choosing = false; else release(); return }
+        if (busy) { if (k === Qt.Key_X) stopSending(); return }
+        if (k === Qt.Key_Down || k === Qt.Key_J || k === Qt.Key_Tab) sel = (sel + 1) % Math.max(1, rows.length)
+        else if (k === Qt.Key_Up || k === Qt.Key_K || k === Qt.Key_Backtab) sel = (sel - 1 + rows.length) % Math.max(1, rows.length)
+        else if (k === Qt.Key_Return || k === Qt.Key_Enter) { if (rows[sel]) rows[sel].run() }
+        else if (choosing) { const n = k - Qt.Key_1; if (n >= 0 && n < rows.length) rows[n].run() }
+        else { const r = rows.find(r => r.key.length === 1 && k === r.key.charCodeAt(0)); if (r) r.run() }
+    }
+
     property var asked: []
     function check() {
         if (checker.running || !files.length) return
@@ -130,7 +271,6 @@ Scope {
         onLoadFailed: hole.loaded = true
         printErrors: false
     }
-    onFilesChanged: if (loaded) store.setText(JSON.stringify(files))
 
     // Hyprland
     readonly property bool takesDrag: hovered && wantsMouse
@@ -148,9 +288,10 @@ Scope {
     }
     IpcHandler {
         target: "hole"
+        function toggle(): void { hole.toggleKeys() }
         function peek(): void { if (hole.live) { hole.peeking = true; peekEnd.restart() } }
         function unpeek(): void { hole.peeking = false }
-        function state(): string { return hole.files.length + " files, loaded " + hole.loaded + ", shown " + hole.alive + ", hidden " + hole.hidden + ", super seen " + (hole.superUp > 0) }
+        function state(): string { return hole.files.length + " files, loaded " + hole.loaded + ", shown " + hole.alive + ", busy " + hole.busy + ", choosing " + hole.choosing + ", keys " + hole.keys + ", note " + hole.note + ", hidden " + hole.hidden + ", super seen " + (hole.superUp > 0) }
     }
     Timer { id: peekEnd; interval: 30000; onTriggered: hole.peeking = false }
 
@@ -196,18 +337,20 @@ Scope {
         readonly property int screenW: screen ? screen.width : 0
         visible: hole.live
         anchors { top: true; right: true }
-        implicitWidth: Math.max(hole.size + 16, 190)
-        implicitHeight: hole.size + 40
+        implicitWidth: Math.max(hole.size + 16, 210)
+        implicitHeight: hole.size + (list.visible ? 12 + list.height : 40)
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "blackhole"
-        WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+        WlrLayershell.keyboardFocus: hole.keys ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+        Item { focus: true; Keys.onPressed: ev => hole.key(ev) }
         mask: Region {
             x: win.width - width
             y: 0
             width: Math.max(4, box.s)
             height: width
+            Region { x: list.x; y: list.y; width: hole.menuOn ? list.width : 0; height: hole.menuOn ? list.height : 0 }
         }
 
         DropArea {
@@ -245,16 +388,20 @@ Scope {
             width: box.s; height: box.s
             enabled: hole.alive
             hoverEnabled: true
-            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
             property real px: 0
             property real py: 0
             onContainsMouseChanged: { if (!hole.pulling) hole.hovered = containsMouse; if (containsMouse) hole.check() }
             onPressed: m => {
                 px = m.x; py = m.y
-                if (m.button === Qt.RightButton) hole.empty()
+                if (m.button === Qt.RightButton) { if (hole.busy) hole.stopSending(); else if (hole.choosing) hole.choosing = false; else hole.empty() }
+                else if (m.button === Qt.MiddleButton) { if (!hole.busy) holdMid.restart() }
             }
+            onReleased: m => { if (m.button === Qt.MiddleButton && holdMid.running) { holdMid.stop(); hole.send(["auto"], true) } }
+            onCanceled: holdMid.stop()
+            Timer { id: holdMid; interval: 450; onTriggered: hole.send(["look"], false) }
             onPositionChanged: m => {
-                if ((pressedButtons & Qt.LeftButton) && !hole.pulling && hole.files.length && Math.abs(m.x - px) + Math.abs(m.y - py) > 6)
+                if ((pressedButtons & Qt.LeftButton) && !hole.pulling && !hole.busy && hole.files.length && Math.abs(m.x - px) + Math.abs(m.y - py) > 6)
                     pile.Drag.active = true
             }
         }
@@ -284,7 +431,20 @@ Scope {
             Rectangle { width: parent.width + 8; height: parent.height; color: Theme.c("#000000") }
             Rectangle { width: 1; height: parent.height; color: box.line }
             Rectangle { y: parent.height - 1; width: parent.width + 8; height: 1; color: box.line }
-            readonly property color line: kick > 0.05 ? hole.hot : Theme.c("#99ffffff")
+            Item {
+                id: wire
+                visible: hole.busy
+                readonly property bool moving: hole.busy && hole.sent <= 0
+                property real run: 0
+                NumberAnimation on run { running: wire.moving && hole.live; from: 0; to: 1; duration: 1300; loops: Animation.Infinite; easing.type: Easing.InOutSine }
+                property real fill: hole.sent
+                Behavior on fill { enabled: hole.busy; NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+                readonly property real a: moving ? Math.max(0, run * 1.3 - 0.3) * 2 * box.s : 0
+                readonly property real b: moving ? Math.min(1, run * 1.3) * 2 * box.s : fill * 2 * box.s
+                Rectangle { y: Math.min(box.s, wire.a); width: 2; height: Math.max(0, Math.min(box.s, wire.b) - y); color: hole.hot }
+                Rectangle { x: Math.max(0, wire.a - box.s); y: box.s - 2; width: Math.max(0, wire.b - box.s - x); height: 2; color: hole.hot }
+            }
+            readonly property color line: kick > 0.05 || (hole.keys && !hole.busy) ? hole.hot : Theme.c("#99ffffff")
 
             readonly property int total: hole.files.length + hole.fetching
             readonly property bool many: total > 9
@@ -333,11 +493,13 @@ Scope {
 
         Rectangle {
             id: tag
-            readonly property string say: hole.note !== "" ? hole.note
+            readonly property string say: hole.menuOn ? ""
+                : hole.busy ? (!hole.offered ? "looking for " + (hole.who || "devices") : hole.sent > 0 ? Math.round(hole.sent * 100) + "%  " + hole.who : "waiting for " + hole.who)
+                : hole.note !== "" ? hole.note
                 : hole.twin ? "keeps a copy"
                 : hole.hovered && !hole.pulling && hole.files.length ? (hole.files.length === 1 ? "1 file" : hole.files.length + " files") : ""
             visible: say !== ""
-            width: tagText.implicitWidth + 12
+            width: Math.min(win.width - 12, tagText.implicitWidth + 12)
             height: 18
             x: win.width - width - 6
             y: box.s + 6
@@ -345,11 +507,76 @@ Scope {
             Text { textFormat: Text.PlainText
                 id: tagText
                 anchors.centerIn: parent
+                width: Math.min(implicitWidth, tag.width - 12)
+                elide: Text.ElideRight
                 text: tag.say
                 color: Theme.c("#ccffffff")
                 font.family: "IBM Plex Sans"
                 font.pixelSize: 11
                 font.letterSpacing: 0.5
+            }
+        }
+
+        Rectangle {
+            id: list
+            readonly property int rowH: 28
+            visible: opacity > 0
+            opacity: hole.menuOn ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: 160; easing.type: Motion.fade } }
+            width: win.width - 6
+            height: head.height + hole.rows.length * rowH + 1
+            x: win.width - width
+            y: hole.size + 6 + (hole.menuOn ? 0 : -6)
+            Behavior on y { NumberAnimation { duration: Motion.openMs; easing.type: Motion.fade } }
+            color: Theme.c("#000000")
+            Rectangle { width: 1; height: parent.height; color: Theme.c("#99ffffff") }
+            Rectangle { y: parent.height - 1; width: parent.width; height: 1; color: Theme.c("#99ffffff") }
+            HoverHandler { id: listMouse }
+            Text { textFormat: Text.PlainText
+                id: head
+                x: 12; height: 26; width: parent.width - 24
+                elide: Text.ElideMiddle
+                verticalAlignment: Text.AlignVCenter
+                text: hole.title
+                color: Theme.c("#80ffffff")
+                font.family: "IBM Plex Sans"; font.pixelSize: 11; font.letterSpacing: 0.5
+            }
+            Repeater {
+                model: hole.rows
+                Rectangle {
+                    id: row
+                    required property var modelData
+                    required property int index
+                    x: 1; y: head.height + index * list.rowH
+                    width: list.width - 1; height: list.rowH
+                    readonly property bool on: hole.sel === index
+                    color: on ? Theme.c("#ffffff") : "transparent"
+                    Behavior on color { ColorAnimation { duration: 90 } }
+                    Text { textFormat: Text.PlainText
+                        x: 11; width: parent.width - 22 - hint.implicitWidth; height: parent.height
+                        verticalAlignment: Text.AlignVCenter
+                        elide: Text.ElideRight
+                        text: row.modelData.text
+                        color: row.on ? Theme.c("#000000") : Theme.c("#ffffff")
+                        font.family: "IBM Plex Sans"; font.pixelSize: 12
+                    }
+                    Text { textFormat: Text.PlainText
+                        id: hint
+                        anchors { right: parent.right; rightMargin: 11; verticalCenter: parent.verticalCenter }
+                        text: row.modelData.key || (hole.choosing && hole.keys && row.index < 9 ? String(row.index + 1) : "")
+                        color: row.on ? Theme.c("#99000000") : Theme.c("#80ffffff")
+                        font.family: "IBM Plex Mono"; font.pixelSize: 11
+                    }
+                    MouseArea {
+                        id: rowMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        enabled: hole.menuOn
+                        onEntered: hole.sel = row.index
+                        onExited: if (!hole.keys && hole.sel === row.index) hole.sel = -1
+                        onClicked: row.modelData.run()
+                    }
+                }
             }
         }
     }

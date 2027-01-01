@@ -353,7 +353,7 @@ Scope {
                                 width: parent.width
                                 horizontalAlignment: Text.AlignHCenter
                                 elide: Text.ElideRight
-                                text: lk.spotify ? (lk.spotify.trackTitle || "Unknown track") : ""
+                                text: lk.spotify ? (Track.line(lk.spotify.trackTitle) || "Unknown track") : ""
                                 color: Theme.c("white")
                                 font.family: "IBM Plex Sans"
                                 font.pixelSize: 17
@@ -362,7 +362,7 @@ Scope {
                                 width: parent.width
                                 horizontalAlignment: Text.AlignHCenter
                                 elide: Text.ElideRight
-                                text: lk.spotify ? (lk.spotify.trackArtist || "") : ""
+                                text: lk.spotify ? Track.line(lk.spotify.trackArtist) : ""
                                 color: Theme.c("#b3ffffff")
                                 font.family: "IBM Plex Sans"
                                 font.pixelSize: 12

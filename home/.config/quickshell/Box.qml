@@ -7,6 +7,7 @@ Rectangle {
     property real slideX: 0
     property real slideY: 0
     property int delay: 0
+    property real corners: 1
     property bool react: true
 
     property real p: shown ? 1 : 0
@@ -23,7 +24,7 @@ Rectangle {
 
     color: Theme.c("#000000")
     border.width: 1
-    border.color: focused ? Theme.c("#80ffffff") : Theme.c("#33ffffff")
+    border.color: corners < 0.5 ? Theme.edge : focused ? Theme.c("#80ffffff") : Theme.c("#33ffffff")
     antialiasing: true
 
     property real bracket: Math.min(focused ? 18 : 12, Math.min(width, height) / 3)
@@ -44,8 +45,9 @@ Rectangle {
             readonly property real reach: Math.max(80, Math.sqrt(box.width * box.width + box.height * box.height) * 0.6)
             property real ext: boxHover.hovered ? Math.round(Math.max(0, 1 - Math.sqrt(cdx * cdx + cdy * cdy) / reach) * 14) : 0
             Behavior on ext { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
-            readonly property real len: Math.min(box.bracket + ext, Math.min(box.width, box.height) / 2)
+            readonly property real len: Math.min(box.bracket + ext, Math.min(box.width, box.height) / 2) * box.corners
             z: 10
+            visible: box.corners > 0.02
             x: atRight ? box.width + 1 - len : -1
             y: atBottom ? box.height + 1 - len : -1
             width: len; height: len

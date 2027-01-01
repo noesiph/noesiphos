@@ -32,7 +32,10 @@ Scope {
         { keys: "Drag to corner ↗", what: "Catch files" },
         { keys: "Drag out of it", what: "Drop them all" },
         { keys: "SUPER at the drop", what: "Keep them too" },
-        { keys: "Right click", what: "Empty it" }
+        { keys: "SUPER + H", what: "Open it with the keys" },
+        { keys: "Middle click", what: "Send with LocalSend" },
+        { keys: "Hold middle", what: "Choose the device" },
+        { keys: "Right click", what: "Empty it, stop sending" }
     ]
 
     IpcHandler {

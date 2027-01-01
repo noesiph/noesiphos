@@ -34,7 +34,7 @@ Black and grey with orange accents, square corners, and a dark and a white mode.
 | Countdown timer | `SUPER + SHIFT + N` |
 | Side terminal | `` SUPER + ` `` |
 | Control the mouse with the keyboard | `SUPER + K` |
-| File shelf | drag files to the top right corner |
+| File shelf | `SUPER + H`, or drag files to the top right corner |
 
 Also included:
 
@@ -92,6 +92,12 @@ sudo systemctl enable NetworkManager bluetooth sddm
 Restart and choose Hyprland on the login screen.
 
 ### Optional
+
+Send files from the file shelf to your phone or another computer. The other device needs the [LocalSend](https://localsend.org) app, on the same network.
+
+```
+yay -S localsend-cli-bin
+```
 
 Use fish as your shell. It asks for the `sudo` password in the panel.
 

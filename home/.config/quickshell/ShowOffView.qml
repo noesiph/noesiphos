@@ -429,9 +429,9 @@ PanelWindow {
         Column {
             x: 120; width: parent.width - 120
             spacing: 4
-            GlitchText { width: parent.width; elide: Text.ElideRight; target: v.player ? (v.player.trackTitle || "—") : "NOTHING PLAYING"; font.family: "IBM Plex Sans"; font.pixelSize: 15; font.letterSpacing: 0 }
-            Text { textFormat: Text.PlainText; width: parent.width; elide: Text.ElideRight; text: v.player ? (v.player.trackArtist || "") : ""; color: v.dim; font.family: "IBM Plex Sans"; font.pixelSize: 12 }
-            Text { textFormat: Text.PlainText; width: parent.width; elide: Text.ElideRight; text: v.player ? (v.player.trackAlbum || "").toUpperCase() : ""; color: v.faint; font.family: "Share Tech Mono"; font.pixelSize: 10; font.letterSpacing: 1.5 }
+            GlitchText { width: parent.width; elide: Text.ElideRight; target: v.player ? (Track.line(v.player.trackTitle) || "—") : "NOTHING PLAYING"; font.family: "IBM Plex Sans"; font.pixelSize: 15; font.letterSpacing: 0 }
+            Text { textFormat: Text.PlainText; width: parent.width; elide: Text.ElideRight; text: v.player ? Track.line(v.player.trackArtist) : ""; color: v.dim; font.family: "IBM Plex Sans"; font.pixelSize: 12 }
+            Text { textFormat: Text.PlainText; width: parent.width; elide: Text.ElideRight; text: v.player ? Track.line(v.player.trackAlbum).toUpperCase() : ""; color: v.faint; font.family: "Share Tech Mono"; font.pixelSize: 10; font.letterSpacing: 1.5 }
             Item { width: 1; height: 8 }
             Segs {
                 count: 24; segW: 9; segH: 4
@@ -440,7 +440,7 @@ PanelWindow {
             }
             Text { textFormat: Text.PlainText
                 text: v.player && v.player.length > 0
-                      ? Math.floor(v.player.position / 60) + ":" + v.pad2(Math.floor(v.player.position % 60)) + "  /  " + Math.floor(v.player.length / 60) + ":" + v.pad2(Math.floor(v.player.length % 60))
+                      ? Track.time(v.player.position) + "  /  " + Track.time(v.player.length)
                       : "--:--"
                 color: v.dim; font.family: "Share Tech Mono"; font.pixelSize: 10; font.letterSpacing: 1.5
             }

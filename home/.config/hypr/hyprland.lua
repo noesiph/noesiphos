@@ -111,7 +111,7 @@ if gamingOn then gamingOn:close() end
 
 hl.config({
 	decoration = {
-		rounding = RICE.rounding,
+		rounding = math.max(1, RICE.rounding),
 		rounding_power = 2,
 
 		active_opacity = 1.0,
@@ -528,6 +528,8 @@ hl.bind(mainMod .. " + comma", hl.dsp.exec_cmd("qs ipc call settings toggle"), {
 hl.bind(mainMod .. " + grave", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/side-terminal"), { description = "Apps · Side terminal" })
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("qs ipc call panel notes"), { description = "Panel · Quick note" })
 hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("qs ipc call theme toggle"), { description = "System · White / dark mode" })
+hl.bind(mainMod .. " + H", hl.dsp.exec_cmd("qs ipc call hole toggle"), { description = "Panel · Black hole" })
+
 hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("qs ipc call timer toggle"), { description = "System · Countdown timer" })
 
 ---------------------------------------------

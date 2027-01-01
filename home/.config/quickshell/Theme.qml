@@ -6,6 +6,8 @@ Singleton {
     id: th
     readonly property color bg: c("#1c1c1c")
 
+    readonly property color edge: c("#96ffffff")
+
     readonly property var flipped: ({
         "ffffff": "000000", "000000": "ebe8e2",
         "1c1c1c": "d9d6d0", "0d0d0d": "e3e0da", "262626": "d3d0ca",
@@ -25,5 +27,5 @@ Singleton {
         if (h === "ffffff") a = Math.pow(a, 0.8)
         return "#" + Math.round(a * 255).toString(16).padStart(2, "0") + to
     }
-    function scrim(a) { return light ? Qt.rgba(0.92, 0.91, 0.886, Math.min(0.85, a * 1.5)) : Qt.rgba(0, 0, 0, a) }
+    function scrim(a) { return light ? Qt.rgba(0.682, 0.671, 0.651, Math.min(0.85, a * 1.6)) : Qt.rgba(0, 0, 0, a) }
 }

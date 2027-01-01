@@ -36,6 +36,10 @@ Item {
     property real x2: 0; property real y2: 0
     property real x3: 0; property real y3: 0
 
+    property Item goalIn: null
+    property real goalX: 0
+    property real goalY: 0
+
     visible: active
 
     function idleCorners(s) {
@@ -62,6 +66,7 @@ Item {
                 const d = it.mapToItem(f, it.width + p, it.height + p)
                 const e = it.mapToItem(f, -p, it.height + p)
                 c = [a.x, a.y, b.x, b.y, d.x, d.y, e.x, e.y]
+                if (f.goalIn) { const m = it.mapToItem(f.goalIn, it.width / 2, it.height / 2); f.goalX = m.x; f.goalY = m.y }
             }
             const k = 1 - Math.exp(-frameTime * f.rate)
             f.x0 += (c[0] - f.x0) * k; f.y0 += (c[1] - f.y0) * k

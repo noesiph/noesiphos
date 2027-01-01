@@ -129,7 +129,7 @@ PanelWindow {
                         fillColor: sq.fill
                         PathPolyline {
                             readonly property real s: strip.size
-                            readonly property real out: 3 * sq.tri * (1 - sq.level)
+                            readonly property real out: 3 * sq.tri * (1 - sq.level) * sq.out
                             readonly property real cut: (s - sq.peek) * sq.tri
                             readonly property real base: strip.atBottom ? s - cut : cut
                             readonly property real tip: strip.atBottom ? -out : s + out

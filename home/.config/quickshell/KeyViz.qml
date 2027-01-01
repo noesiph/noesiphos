@@ -46,8 +46,8 @@ Scope {
         if (!lyricsOn || !player || !player.trackTitle) { lyricState = ""; return }
         lyricState = "loading"
         lyricProc.running = false
-        lyricProc.command = ["sh", Quickshell.shellPath("lyrics.sh"), player.trackArtist || "", player.trackTitle || "",
-                             player.trackAlbum || "", String(Math.round(player.length || 0))]
+        lyricProc.command = ["sh", Quickshell.shellPath("lyrics.sh"), Track.line(player.trackArtist), Track.line(player.trackTitle),
+                             Track.line(player.trackAlbum), String(Math.round(player.length || 0))]
         lyricProc.running = true
     }
     Process {

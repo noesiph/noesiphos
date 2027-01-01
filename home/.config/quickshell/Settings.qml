@@ -170,7 +170,7 @@ Singleton {
     function hlLive() {
         return "RICE = RICE or {}; for k, v in pairs(" + riceTable() + ") do RICE[k] = v end; " +
             "hl.config({ general = { gaps_in = RICE.gapsIn, gaps_out = RICE.gapsOut }, " +
-            "decoration = { dim_strength = RICE.light and 0.2 or RICE.dim, rounding = RICE.rounding }, " +
+            "decoration = { dim_strength = RICE.light and 0.2 or RICE.dim, rounding = math.max(1, RICE.rounding) }, " +
             "animations = { enabled = RICE.animations }, misc = { background_color = tonumber(\"0xff\" .. RICE.back) }, " +
             "input = { sensitivity = RICE.pointer, repeat_rate = RICE.repeatRate, repeat_delay = RICE.repeatDelay, " +
             "touchpad = { natural_scroll = RICE.naturalScroll } } }); " +

@@ -8,7 +8,7 @@ PanelArm {
     property var rows: []
     Binding on shownList { when: sys.listing; value: sys.host.detail; restoreMode: Binding.RestoreNone }
     Binding on rows { when: sys.listing; value: sys.host.detailRows; restoreMode: Binding.RestoreNone }
-    who: "toggles"; dy: 1; fullH: 418
+    who: "toggles"; dy: 1; fullH: 390
     title: listing ? host.detailTitle() : "System"
     note: host.detail === "wifi" || host.detail === "bt" ? list.count : ""
     focused: host.focusId === "toggles" || host.focusId === "detail"

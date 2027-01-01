@@ -67,6 +67,5 @@ poppler
 fd
 ripgrep
 fzf
-zoxide
 7zip
 unzip

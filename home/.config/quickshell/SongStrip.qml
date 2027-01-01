@@ -26,8 +26,8 @@ Scope {
     readonly property bool timed: !!player && player.positionSupported && player.lengthSupported && player.length > 0
     property string title: ""
     property string artist: ""
-    readonly property string nowTitle: player ? player.trackTitle || "" : ""
-    readonly property string nowArtist: player ? player.trackArtist || "" : ""
+    readonly property string nowTitle: player ? Track.line(player.trackTitle) : ""
+    readonly property string nowArtist: player ? Track.line(player.trackArtist) : ""
     onNowTitleChanged: if (nowTitle) title = nowTitle
     onNowArtistChanged: if (player) artist = nowArtist
     onPlayerChanged: if (player) { title = nowTitle; artist = nowArtist }

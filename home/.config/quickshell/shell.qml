@@ -21,9 +21,7 @@ ShellRoot {
     property string view: "hub"
     property string sec: ""
     property bool keyNav: false
-    readonly property real focusDx: 0
-    readonly property real focusDy: mode === "launcher" ? launcherDy() : mode === "clipboard" ? clipDy() : mode === "recorder" ? recDy()
-        : 0
+    readonly property real focusDy: mode === "launcher" ? launcherDy() : mode === "clipboard" ? clipDy() : mode === "recorder" ? recDy() : 0
 
     property string mode: "panel"
     property string query: ""
@@ -68,7 +66,7 @@ ShellRoot {
     function drift(baseX, n) { return Math.round(baseX + quant(-n * driftPx)) - baseX }
     property real dimAmount: Settings.o.panelDim
     property bool gaming: false
-    readonly property color gamingDim: Qt.rgba(0.86, 0.86, 0.88, 0.80)
+    readonly property color gamingDim: Theme.light ? Theme.scrim(0.54) : Qt.rgba(0.86, 0.86, 0.88, 0.80)
 
     // Sound effects
     property bool enableLock: true
@@ -233,7 +231,7 @@ ShellRoot {
     }
     Connections {
         target: root
-        function onIsLockedChanged() { if (!root.isLocked) ringOff.restart() }
+        function onIsLockedChanged() { root.superKey(false); if (!root.isLocked) ringOff.restart() }
     }
     Timer { id: ringOff; interval: 250; onTriggered: { root.ringWanted = false; ringOn.restart() } }
     Timer { id: ringOn; interval: 150; onTriggered: root.ringWanted = true }
@@ -638,11 +636,6 @@ ShellRoot {
     }
 
     // Song position
-    function fmtTime(s) {
-        const t = Math.max(0, Math.floor(s || 0))
-        return Math.floor(t / 60) + ":" + (t % 60 < 10 ? "0" : "") + (t % 60)
-    }
-
     function seekBy(d) {
         const p = player
         if (p && p.canSeek && p.positionSupported && p.lengthSupported)
@@ -2163,8 +2156,11 @@ ShellRoot {
     Timer { id: clipConfirmTimer; interval: 3000; onTriggered: root.clipConfirm = false }
 
     // Workspace indicators
-    WsStrip { atBottom: false; items: root.regularWs; hidden: root.fullscreenOn; recording: rec.recording; alerts: root.wsAlertSet; unread: root.wsUnread; reels: root.reels }
-    WsStrip { atBottom: true;  items: root.specialWs; hidden: root.fullscreenOn; recording: rec.recording; alerts: root.wsAlertSet; unread: root.wsUnread; reels: root.reels }
+    property bool superHeld: false
+    Timer { id: superWait; interval: 120; onTriggered: root.superHeld = true }
+    function superKey(down) { if (down) { if (!superHeld) superWait.restart() } else { superWait.stop(); superHeld = false } }
+    WsStrip { atBottom: false; items: root.regularWs; hidden: root.fullscreenOn && !root.superHeld; recording: rec.recording; alerts: root.wsAlertSet; unread: root.wsUnread; reels: root.reels }
+    WsStrip { atBottom: true;  items: root.specialWs; hidden: root.fullscreenOn && !root.superHeld; recording: rec.recording; alerts: root.wsAlertSet; unread: root.wsUnread; reels: root.reels }
 
     SideLines { mixer: audio; hidden: root.isLocked || root.open || overview.show; fullscreen: root.fullscreenOn }
 
@@ -2207,6 +2203,7 @@ ShellRoot {
         if (a[0] === "rice-ring") { if (ringLoader.item) ringLoader.item.place(a); return }
         if (a[0] === "rice-shift") { shiftDown = a[1] === "1"; return }
         if (a[0] === "rice-winvol") { winVol.scroll(parseFloat(a[1]) || 0); return }
+        if (a[0] === "rice-super") superKey(a[1] === "1")
         if (a[0] === "rice-super" && a[1] === "0") { shiftDown = false; winVol.superUp(); return }
         if (a[0] === "rice-focus") { const n = a.slice(1).map(Number); focusRect = n.length === 4 ? { x: n[0], y: n[1], w: n[2], h: n[3] } : null; return }
         if (a[0] === "rice-side") { const c = Object.assign({}, sideCounts); c[a[1]] = { n: parseInt(a[2]) || 0, i: (parseInt(a[3]) || 1) - 1 }; sideCounts = c }
@@ -2377,17 +2374,39 @@ ShellRoot {
 
             property real lastMx: -1
             property real lastMy: -1
+            property bool still: true
+            property var restAt: null
+            Connections {
+                target: root
+                function onOpenChanged() {
+                    if (!root.open) return
+                    stage.still = true; stage.restAt = null
+                    if (stage.opacity < 0.05) { stage.px = 0; stage.py = 0; stage.vx = 0; stage.vy = 0 }
+                }
+            }
             HoverHandler {
                 id: hover
                 onPointChanged: {
+                    if (stage.still) {
+                        if (!hovered) return
+                        const s = point.scenePosition
+                        if (!stage.restAt) { stage.restAt = Qt.point(s.x, s.y); return }
+                        if (Math.abs(s.x - stage.restAt.x) + Math.abs(s.y - stage.restAt.y) <= 3) return
+                        stage.still = false
+                    }
                     const p = point.position
                     if (Math.abs(p.x - stage.lastMx) + Math.abs(p.y - stage.lastMy) > 3) root.keyNav = false
                     stage.lastMx = p.x
                     stage.lastMy = p.y
                 }
             }
-            property real nx: root.keyNav ? root.focusDx : (hover.hovered ? Math.max(-1, Math.min(1, (hover.point.position.x - width / 2) / (width / 2))) : 0)
-            property real ny: root.keyNav ? root.focusDy : (hover.hovered ? Math.max(-1, Math.min(1, (hover.point.position.y - height / 2) / (height / 2))) : 0)
+            property real nx: root.keyNav ? keyLean(ff.goalX, stage.cx, width, "sound", "notifs") : (hover.hovered && !stage.still ? Math.max(-1, Math.min(1, (hover.point.position.x - width / 2) / (width / 2))) : 0)
+            property real ny: root.keyNav ? root.focusDy + keyLean(ff.goalY, stage.cy, height, "media", "toggles") : (hover.hovered && !stage.still ? Math.max(-1, Math.min(1, (hover.point.position.y - height / 2) / (height / 2))) : 0)
+            function keyLean(at, mid, size, before, after) {
+                if (root.sec === "") return 0
+                if (!ff.selTarget) return root.sec === before ? -0.7 : root.sec === after ? 0.7 : 0
+                return Math.max(-1, Math.min(1, (at - mid) / (size / 3 + root.driftPx)))
+            }
             property real px: 0
             property real py: 0
             property real vx: 0
@@ -2409,6 +2428,8 @@ ShellRoot {
 
             Rectangle {
                 anchors.fill: parent
+                anchors.margins: -2
+                scale: stage.fit / stage.scale
                 color: root.gaming ? root.gamingDim : Theme.scrim(root.dimAmount)
                 Behavior on color { ColorAnimation { duration: 250 } }
             }
@@ -2416,7 +2437,7 @@ ShellRoot {
                 anchors.fill: parent
                 anchors.margins: -48
                 visible: !root.gaming
-                readonly property color cross: Theme.c("#26ffffff")
+                readonly property color cross: Theme.c("#14ffffff")
                 onCrossChanged: requestPaint()
                 transform: Translate { x: root.quant(stage.px * root.driftPx * 0.5); y: root.quant(stage.py * root.driftPx * 0.5) }
                 onWidthChanged: requestPaint()
@@ -2424,7 +2445,7 @@ ShellRoot {
 
                 Item {
                     id: glow
-                    visible: hover.hovered && !root.keyNav
+                    visible: hover.hovered && !root.keyNav && !stage.still
                     readonly property real gx: hover.point.position.x + 48 - root.quant(stage.px * root.driftPx * 0.5)
                     readonly property real gy: hover.point.position.y + 48 - root.quant(stage.py * root.driftPx * 0.5)
                     readonly property int ci: Math.round((gx - 48) / 96)
@@ -2437,7 +2458,7 @@ ShellRoot {
                             readonly property real py: (glow.cj + Math.floor(index / 5) - 2) * 96 + 48
                             readonly property real d: Math.sqrt((px - glow.gx) * (px - glow.gx) + (py - glow.gy) * (py - glow.gy))
                             x: px; y: py
-                            opacity: Math.max(0, 1 - d / 200) * 0.85
+                            opacity: Math.max(0, 1 - d / 200) * 0.45
                             visible: opacity > 0.01
                             Rectangle { x: -3; width: 7; height: 1; color: Theme.c("#ffffff") }
                             Rectangle { y: -3; width: 1; height: 7; color: Theme.c("#ffffff") }
@@ -2456,8 +2477,9 @@ ShellRoot {
 
             FocusFrame {
                 id: ff
+                goalIn: side
                 z: 20
-                active: root.open && root.mode !== "auth"
+                active: root.open && root.mode !== "auth" && (root.keyNav || !stage.still)
                 keyNav: root.keyNav
                 tint: root.mode === "panel" && target ? Theme.c("#fe8019") : Theme.c("#ffffff")
                 Behavior on tint { ColorAnimation { duration: 160 } }
@@ -2513,7 +2535,7 @@ ShellRoot {
                 Line { x: stage.cx - 1; y: stage.hubTop + 150; width: 2; height: 26; react: false; color: Theme.c("#fe8019"); shown: root.vis("info") || root.vis("speed") }
                 Box {
                     id: infoBox
-                    tag: "INFO"; serial: "N-08"
+                    tag: "INFO"; serial: "N-08"; corners: 0
                     readonly property int colW: 300
                     readonly property int gap: 18
                     width: 3 * colW + 4 * gap + 2 + 36
@@ -2676,6 +2698,7 @@ ShellRoot {
 
                 SpeedTest {
                     id: speedBox
+                    corners: 0
                     active: root.open && root.mode === "panel" && root.vis("speed")
                     x: stage.cx - width / 2
                     y: stage.hubTop + 176
@@ -2717,6 +2740,7 @@ ShellRoot {
                 Line { x: hub.homeX + 420; y: hub.homeY - 26 - 27; width: 26; height: 2; react: false; color: Theme.c("#fe8019"); shown: trayBox.shown }
                 Box {
                     id: trayBox
+                    corners: 0
                     readonly property var rows: root.trayRows()
                     x: hub.homeX + 420 + 26
                     y: hub.homeY - 26 - height
@@ -3600,6 +3624,7 @@ ShellRoot {
                 Box {
                     anchors.fill: parent
                     tag: hub.m > 0.5 ? (hub.launch ? "LAUNCH" : (hub.isRec ? "RECORD" : hub.isNote ? "NOTE" : "CLIP")) : "CHRONO"; serial: "N-04"
+                    corners: hub.m
                     react: hub.m > 0.99
                     focused: root.focusId === "hub" || root.mode === "clipboard" || root.mode === "launcher" || root.mode === "recorder"
                     FrameTarget {
@@ -3609,22 +3634,19 @@ ShellRoot {
                                   || (root.mode === "clipboard" && root.clipShown.length === 0))
                     }
 
-                    Repeater {
-                        model: [["sound", 0], ["media", 90], ["notifs", 180], ["toggles", 270]]
-                        PanelMark {
-                            required property var modelData
-                            z: 3
-                            host: root; who: modelData[0]; turn: modelData[1]
-                            x: turn === 0 ? 8 : turn === 180 ? parent.width - 18 : Math.round((parent.width - 10) / 2)
-                            y: turn === 90 ? 7 : turn === 270 ? parent.height - 17 : Math.round((parent.height - 10) / 2)
-                            opacity: Math.max(0, 1 - hub.m * 2.6)
-                            visible: opacity > 0.01
-                        }
-                    }
-
                     MouseArea {
                         anchors.fill: parent
                         onClicked: if (root.mode === "panel") root.toggleAll()
+                    }
+                    Repeater {
+                        model: [["sound", 0, 0.5], ["media", 0.5, 0], ["notifs", 1, 0.5], ["toggles", 0.5, 1]]
+                        MouseArea {
+                            required property var modelData
+                            enabled: root.mode === "panel"
+                            width: 26; height: 26
+                            x: (parent.width - width) * modelData[1]; y: (parent.height - height) * modelData[2]
+                            onClicked: root.goto(root.sec === modelData[0] ? "hub" : modelData[0])
+                        }
                     }
 
                     Column {

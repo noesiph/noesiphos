@@ -512,6 +512,8 @@ Scope {
 
             Rectangle {
                 anchors.fill: parent
+                anchors.margins: -2
+                scale: 1 / stage.scale
                 color: ov.gaming ? ov.gamingDim : Theme.scrim(ov.dimAmount)
                 Behavior on color { ColorAnimation { duration: 250 } }
             }

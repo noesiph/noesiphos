@@ -7,7 +7,8 @@ Item {
     property string who: ""
     property int dx: 0
     property int dy: 0
-    property int fullH: 420
+    property int fullH: 392
+    property int contentY: 28
     property int gap: 26
     property string title: ""
     property string note: ""
@@ -35,11 +36,39 @@ Item {
     visible: p > 0.02
     opacity: Math.min(1, p * 3)
 
+    readonly property real shown: Math.max(0, Math.min(1, p * 2 - 0.9))
     Rectangle {
         anchors.fill: parent
         color: Theme.c("#000000")
-        border.width: 1
-        border.color: arm.focused ? Theme.c("#80ffffff") : Theme.c("#33ffffff")
+        border.width: 1; border.color: arm.focused ? Theme.c("#fe8019") : Theme.edge
+        Behavior on border.color { ColorAnimation { duration: 160 } }
+    }
+    Rectangle { x: 10; y: -9; width: Math.round((name.width + 34) * arm.shown); height: 10; color: Theme.c("#000000") }
+    Rectangle { x: parent.width - 10 - width; y: -9; width: arm.note === "" ? 0 : Math.round((info.width + 16) * arm.shown); height: 10; color: Theme.c("#000000") }
+    Item {
+        width: parent.width; opacity: arm.shown
+        z: 1
+        Rectangle {
+            x: 18; y: -5; width: 10; height: 10
+            color: Theme.c("#000000"); border.width: 1; border.color: name.color
+        }
+        Text { textFormat: Text.PlainText
+            id: name
+            x: 36; y: -Math.round(height / 2)
+            text: arm.title.toUpperCase()
+            color: arm.focused ? Theme.c("#fe8019") : Theme.c("#ffffff")
+            font.family: "Share Tech Mono"; font.pixelSize: 13; font.letterSpacing: 3
+            Behavior on color { ColorAnimation { duration: 160 } }
+        }
+        Text { textFormat: Text.PlainText
+            id: info
+            anchors.right: parent.right; anchors.rightMargin: 18
+            y: -Math.round(height / 2)
+            width: Math.min(implicitWidth, arm.width * 0.5); elide: Text.ElideRight
+            text: arm.note
+            color: Theme.c("#99ffffff"); font.family: "Share Tech Mono"; font.pixelSize: 11; font.letterSpacing: 1.5
+        }
+        MouseArea { y: -12; width: parent.width; height: 28; onClicked: arm.titleClicked() }
     }
     Rectangle {
         readonly property int len: arm.dx < 0 ? arm.hub.homeX - arm.x - arm.width
@@ -59,27 +88,12 @@ Item {
         Item {
             width: arm.width; height: arm.fullH
             y: arm.dy < 0 ? arm.height - height : arm.dy > 0 ? 0 : Math.round((arm.height - height) / 2)
-            opacity: Math.max(0, Math.min(1, arm.p * 2 - 0.9))
-            DotText {
-                visible: arm.title !== ""
-                x: 18; y: 17; text: arm.title; dot: 2; gap: 1; offAlpha: 0
-                color: arm.focused ? Theme.c("#fe8019") : Theme.c("#ffffff")
-                Behavior on color { ColorAnimation { duration: 160 } }
-            }
-            Text { textFormat: Text.PlainText
-                visible: arm.title !== ""
-                anchors.right: parent.right; anchors.rightMargin: 18; y: 18
-                width: Math.min(implicitWidth, arm.width * 0.55); elide: Text.ElideRight
-                text: arm.note
-                color: Theme.c("#80ffffff"); font.family: "Share Tech Mono"; font.pixelSize: 11; font.letterSpacing: 1.5
-            }
-            MouseArea { visible: arm.title !== ""; width: parent.width; height: 48; onClicked: arm.titleClicked() }
+            opacity: arm.shown
             Item {
                 id: inner
-                x: 18; y: arm.title !== "" ? 56 : 0
+                x: 18; y: arm.contentY
                 width: arm.width - 36; height: arm.fullH - y
             }
         }
     }
-    Brackets { anchors.fill: parent; len: arm.focused ? 18 : 12; Behavior on len { NumberAnimation { duration: 160; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.punchOut } } }
 }
